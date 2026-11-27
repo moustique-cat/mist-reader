@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadSettings, saveSetting } from "../../../src/storage";
 
 beforeEach(() => localStorage.clear());
@@ -54,5 +54,21 @@ describe("settings", () => {
       band: true,
     });
     expect(() => saveSetting("band", "off", throwing)).not.toThrow();
+  });
+});
+
+describe("settings when localStorage itself is inaccessible", () => {
+  it("returns defaults and does not throw on no-arg calls", () => {
+    const spy = vi
+      .spyOn(window, "localStorage", "get")
+      .mockImplementation(() => {
+        throw new DOMException("blocked", "SecurityError");
+      });
+    try {
+      expect(loadSettings()).toEqual({ lift: 0.6, zone: "medium", band: true });
+      expect(() => saveSetting("zone", "wide")).not.toThrow();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

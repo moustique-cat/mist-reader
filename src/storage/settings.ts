@@ -7,15 +7,19 @@ export interface Settings {
   band: boolean;
 }
 
-function read(storage: Storage, k: string, fallback: string): string {
+function read(
+  storage: Storage | undefined,
+  k: string,
+  fallback: string,
+): string {
   try {
-    return storage.getItem(SETTINGS_PREFIX + k) ?? fallback;
+    return (storage ?? localStorage).getItem(SETTINGS_PREFIX + k) ?? fallback;
   } catch {
     return fallback;
   }
 }
 
-export function loadSettings(storage: Storage = localStorage): Settings {
+export function loadSettings(storage?: Storage): Settings {
   let lift = parseFloat(read(storage, "lift", "0.6"));
   if (!(lift >= 0.2 && lift <= 1.5)) lift = 0.6;
   const z = read(storage, "zone", "medium");
@@ -27,10 +31,10 @@ export function loadSettings(storage: Storage = localStorage): Settings {
 export function saveSetting(
   key: "lift" | "zone" | "band",
   value: string,
-  storage: Storage = localStorage,
+  storage?: Storage,
 ): void {
   try {
-    storage.setItem(SETTINGS_PREFIX + key, value);
+    (storage ?? localStorage).setItem(SETTINGS_PREFIX + key, value);
   } catch {
     // ignored on purpose, as in the original
   }
