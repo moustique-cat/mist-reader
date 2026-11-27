@@ -7,7 +7,7 @@ import { countWords, makeTitle, newId, normalize } from "../core/text";
 import type { Progress, TextMeta } from "../core/types";
 import { currentPace, type AppState } from "./app-state";
 import { byId } from "./dom";
-import { errorText, showNote, UndoBar } from "./notes";
+import { errorText, SAVE_NOTE, showNote, UndoBar } from "./notes";
 
 export type OpenText = (
   id: string,
@@ -97,7 +97,7 @@ export function createLibrary(state: AppState, open: OpenText): Library {
             errorText(e) +
             " You can keep reading, but it won’t be here next time.",
         );
-        readerNote.dataset.kind = "save";
+        readerNote.dataset.kind = SAVE_NOTE;
       }
     });
   }

@@ -1,0 +1,65 @@
+import { ZONES } from "../core/constants";
+import type { ZoneKey } from "../core/types";
+import { saveSetting } from "../storage";
+import type { AppState } from "./app-state";
+import { byId } from "./dom";
+import { hitTest, updateLens } from "./mist";
+import { placeMarker, type ReaderUi } from "./reader";
+
+/** The Adjust panel: lift time, clearing width and the clearing band. */
+export function wireAdjust(state: AppState, ui: ReaderUi): void {
+  const s = state.settings;
+  const lift = byId<HTMLInputElement>("lift");
+  const liftV = byId("lift-v");
+  const zones = Object.keys(ZONES) as ZoneKey[];
+  const bandOn = byId("band-on");
+  const bandOff = byId("band-off");
+
+  lift.value = String(s.lift);
+  liftV.textContent = s.lift.toFixed(1) + " s";
+  lift.addEventListener("input", () => {
+    s.lift = parseFloat(lift.value);
+    liftV.textContent = s.lift.toFixed(1) + " s";
+    saveSetting("lift", String(s.lift));
+  });
+
+  const paintSeg = (): void => {
+    for (const z of zones)
+      byId("zone-" + z).setAttribute(
+        "aria-pressed",
+        z === s.zone ? "true" : "false",
+      );
+    bandOn.setAttribute("aria-pressed", s.band ? "true" : "false");
+    bandOff.setAttribute("aria-pressed", s.band ? "false" : "true");
+  };
+  for (const z of zones)
+    byId("zone-" + z).addEventListener("click", () => {
+      s.zone = z;
+      saveSetting("zone", z);
+      paintSeg();
+      hitTest(state, ui);
+    });
+  bandOn.addEventListener("click", () => {
+    s.band = true;
+    saveSetting("band", "on");
+    paintSeg();
+    updateLens(state, ui);
+  });
+  bandOff.addEventListener("click", () => {
+    s.band = false;
+    saveSetting("band", "off");
+    paintSeg();
+    updateLens(state, ui);
+  });
+  paintSeg();
+
+  const settingsBtn = byId("settings-btn");
+  settingsBtn.addEventListener("click", () => {
+    const panel = byId("settings");
+    const open = panel.hidden;
+    panel.hidden = !open;
+    settingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    state.layoutVersion++;
+    if (state.reader) placeMarker(state, ui);
+  });
+}

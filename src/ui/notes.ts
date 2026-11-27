@@ -1,5 +1,8 @@
 import { toStoreError } from "../storage";
 
+/** `#r-note`'s `data-kind` while it reports a failed save; a later good save clears it. */
+export const SAVE_NOTE = "save";
+
 /** Shows `msg` in a note; an empty message hides it. */
 export function showNote(el: HTMLElement, msg: string): void {
   el.textContent = msg;

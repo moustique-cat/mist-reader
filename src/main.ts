@@ -8,10 +8,16 @@ import {
   loadSettings,
   storageWorks,
 } from "./storage";
+import { wireAdjust } from "./ui/adjust";
 import { createAppState } from "./ui/app-state";
 import { wireBackup } from "./ui/backup";
 import { byId } from "./ui/dom";
+import { wireFocus } from "./ui/focus";
 import { createLibrary } from "./ui/library";
+import { wireMist } from "./ui/mist";
+import { createReaderUi, openReader, wireReader } from "./ui/reader";
+import { onRemote } from "./ui/saving";
+import { wireStartOver } from "./ui/start-over";
 
 const BLOCKED_NOTE =
   "This browser isn’t letting the page save anything, so texts and progress will be lost when you close it. A private window or blocked site data can cause this.";
@@ -31,20 +37,33 @@ function init(): void {
   const persistent = storageWorks();
   const store = persistent ? createLocalStore() : createMemoryStore();
   const state = createAppState(store, settings);
-  const library = createLibrary(state, () => {
-    throw new Error("The reader is not wired up yet");
+  const ui = createReaderUi();
+  const library = createLibrary(state, (id, meta, body, prog) => {
+    library.hide();
+    openReader(state, ui, id, meta, body, prog);
   });
   wireBackup(state, byId("keep-msg"));
+  wireReader(state, ui, library);
+  wireMist(state, ui);
+  wireAdjust(state, ui);
+  wireStartOver(state, ui);
+  wireFocus(state, ui);
 
   let note = persistent ? "" : BLOCKED_NOTE;
   if (touchOnly()) note = (note ? note + " " : "") + TOUCH_NOTE;
   if (note) library.showNote(note);
 
-  store.subscribeLibrary((texts, progress) => {
+  store.subscribeLibrary((texts, progress, changedId) => {
     state.texts = texts;
     state.progress = progress;
     state.libLoaded = true;
     library.onStoreChange();
+    // Another tab may have saved progress for the open text.
+    const r = state.reader;
+    if (r && (changedId === null || changedId === r.id)) {
+      const p = progress.get(r.id);
+      if (p) onRemote(state, ui, p);
+    }
   });
   library.onStoreChange();
   library.updatePasteSize();
