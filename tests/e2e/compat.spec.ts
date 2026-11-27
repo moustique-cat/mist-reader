@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { expect, test } from "./helpers";
+import { expect, readStorage, test } from "./helpers";
 import type { Page } from "@playwright/test";
 
 const FIXTURES = resolve(process.cwd(), "tests/fixtures");
@@ -15,6 +15,20 @@ const ids = Object.keys(storage)
 
 const metaOf = (id: string) => JSON.parse(storage[`mist.v1.text.${id}`]);
 const progOf = (id: string) => JSON.parse(storage[`mist.v1.prog.${id}`]);
+
+/** The saved texts and progress (`mist.v1.*`), without the settings. */
+const dataKeys = (all: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(all).filter(([k]) => k.startsWith("mist.v1.")),
+  );
+
+/** Where "You stopped here" goes: the first word not cleared after `lastWord`, else -1. */
+function markerIndex(levels: string, lastWord: number, wordCount: number) {
+  if (lastWord < 0) return -1;
+  for (let i = lastWord + 1; i < wordCount; i++)
+    if (levels.charAt(i) !== "z") return i;
+  return -1;
+}
 
 async function loadFixture(page: Page): Promise<void> {
   await page.goto("./");
@@ -41,26 +55,51 @@ test("legacy texts list with titles and counts @library", async ({ page }) => {
 test("legacy progress and settings load @reader", async ({ page }) => {
   await loadFixture(page);
   for (const id of ids) {
-    const expected = [...progOf(id).levels].filter((c) => c === "z").length;
+    const prog = progOf(id);
+    const expected = [...prog.levels].filter((c) => c === "z").length;
     expect(expected).toBeGreaterThan(0);
     await page
       .locator("#text-list li", { hasText: metaOf(id).title })
       .locator(".open")
       .click();
     await expect(page.locator(".w.d")).toHaveCount(expected);
+    const at = markerIndex(prog.levels, prog.lastWord, metaOf(id).wordCount);
+    const marker = page.locator("#marker");
+    if (at >= 0) {
+      await expect(marker).toBeVisible();
+      await expect(marker).toHaveText("You stopped here");
+      // It sits just above the first uncleared word after the last one
+      // cleared (placed again once the fonts are in).
+      await page.evaluate(() => document.fonts.ready.then(() => {}));
+      const word = await page.locator("#paras .w").nth(at).boundingBox();
+      const box = await marker.boundingBox();
+      if (!word || !box) throw new Error("marker or word has no box");
+      expect(Math.abs(box.x - word.x)).toBeLessThan(1);
+      expect(box.y).toBeLessThan(word.y);
+      expect(word.y - box.y).toBeLessThan(20);
+    } else {
+      await expect(marker).toBeHidden();
+    }
     await page.getByRole("button", { name: "← Your texts" }).click();
   }
+  // Opening and leaving without moving over the text rewrites nothing.
+  expect(dataKeys(await readStorage(page))).toEqual(dataKeys(storage));
+
+  const lift = storage["mist.set.lift"] ?? "0.6";
+  const zone = storage["mist.set.zone"] ?? "medium";
+  const band = storage["mist.set.band"] ?? "on";
   await page.locator("#text-list .open").first().click();
   await page.getByRole("button", { name: "Adjust" }).click();
-  await expect(page.locator("#lift-v")).toHaveText("0.9 s");
-  await expect(page.locator("#zone-wide")).toHaveAttribute(
+  await expect(page.locator("#lift-v")).toHaveText(
+    `${Number(lift).toFixed(1)} s`,
+  );
+  await expect(page.locator(`#zone-${zone}`)).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await expect(page.locator("#band-off")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(
+    page.locator(band === "off" ? "#band-off" : "#band-on"),
+  ).toHaveAttribute("aria-pressed", "true");
 });
 
 test("legacy backup restores into an empty app @library", async ({ page }) => {
@@ -74,4 +113,18 @@ test("legacy backup restores into an empty app @library", async ({ page }) => {
     `Restored: added ${ids.length} texts.`,
   );
   await expect(page.locator("#text-list li")).toHaveCount(ids.length);
+  // Each text comes back exactly, its progress included.
+  const saved = await readStorage(page);
+  const items: Array<{
+    id: string;
+    meta: unknown;
+    body: string;
+    progress: unknown;
+  }> = JSON.parse(backup).texts;
+  expect(items).toHaveLength(ids.length);
+  for (const item of items) {
+    expect(JSON.parse(saved[`mist.v1.text.${item.id}`])).toEqual(item.meta);
+    expect(JSON.parse(saved[`mist.v1.body.${item.id}`])).toEqual(item.body);
+    expect(JSON.parse(saved[`mist.v1.prog.${item.id}`])).toEqual(item.progress);
+  }
 });
