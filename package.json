@@ -18,7 +18,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:legacy": "E2E_TARGET=legacy playwright test",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e"
+    "check:dist": "node scripts/check-dist.mjs",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run check:dist && npm run test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

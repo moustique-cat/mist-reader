@@ -20,7 +20,12 @@ export default defineConfig(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ["*.{js,ts}", "build/**/*.{js,ts}", "tests/**/*.ts"],
+    files: [
+      "*.{js,ts,mjs}",
+      "build/**/*.{js,ts}",
+      "scripts/**/*.mjs",
+      "tests/**/*.ts",
+    ],
     languageOptions: { globals: globals.node },
   },
 );
