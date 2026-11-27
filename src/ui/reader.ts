@@ -27,7 +27,8 @@ export function openReader(
   const paras = body.split("\n");
   const r: ReaderSession = {
     id,
-    meta,
+    // A copy: a rename must not reach the store's cache unless it is saved.
+    meta: { ...meta },
     words: [],
     paras: [],
     gen: prog.gen || 1,
