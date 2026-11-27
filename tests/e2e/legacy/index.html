@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mist Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+/* Layout: one calm reading column. The library and the reader share it; the reader keeps only a thin bar on top. */
+:root{
+  --bg:#eceff1; --surface:#f9fafb; --ink:#1c2227; --ink-soft:#56616b; --line:#d6dce1;
+  --accent:#2d6a6f; --accent-ink:#ffffff; --lens:#2d6a6f1f; --mist:#1c22278a; --warn:#8a5a14; --warn-bg:#f6ecd9;
+  --font-read:"Literata", Georgia, "Times New Roman", serif;
+  --font-ui:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13171a; --surface:#1a1f23; --ink:#e2e7eb; --ink-soft:#9ba7b1; --line:#2b3238;
+    --accent:#7ab9bb; --accent-ink:#0f1416; --lens:#7ab9bb29; --mist:#e2e7eb75; --warn:#e6b86a; --warn-bg:#2c2416;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13171a; --surface:#1a1f23; --ink:#e2e7eb; --ink-soft:#9ba7b1; --line:#2b3238;
+  --accent:#7ab9bb; --accent-ink:#0f1416; --lens:#7ab9bb29; --mist:#e2e7eb75; --warn:#e6b86a; --warn-bg:#2c2416;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-ui); font-size:15px; line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 4rem;
+}
+.wrap{max-width:42rem; margin-inline:auto}
+.tabular{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-soft)}
+.label{font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin:0}
+
+/* Buttons */
+.btn{font:inherit; font-size:14px; border-radius:8px; padding:.45rem .8rem; cursor:pointer; border:1px solid transparent; background:none; color:var(--ink)}
+.btn:focus-visible, input:focus-visible, textarea:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.btn.primary{background:var(--accent); color:var(--accent-ink); font-weight:600}
+.btn.primary:disabled{opacity:.45; cursor:default}
+.btn.ghost{border-color:var(--line); background:var(--surface)}
+.btn.ghost:hover{border-color:var(--ink-soft)}
+.btn.link{padding:.2rem .3rem; color:var(--accent); font-weight:600; text-decoration:underline; text-underline-offset:3px}
+.btn.small{font-size:13px; padding:.3rem .6rem}
+
+/* Notes */
+.note{margin:1rem auto 0; padding:.7rem .9rem; border-radius:8px; background:var(--warn-bg); color:var(--warn); font-size:14px; max-width:42rem}
+
+/* Library */
+#library{padding-top:2.5rem; display:flex; flex-direction:column; gap:1.75rem}
+.lib-head h1{font-family:var(--font-read); font-weight:600; font-size:30px; line-height:1.2; margin:0 0 .35rem; letter-spacing:-.01em}
+.lib-head p{margin:0; color:var(--ink-soft); max-width:34rem}
+#library > .note{margin:0}
+.paste{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:1rem; display:flex; flex-direction:column; gap:.6rem}
+#paste-box{width:100%; min-height:9rem; resize:vertical; font:inherit; font-family:var(--font-read); font-size:16px; line-height:1.6; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:.75rem .85rem}
+.paste-foot{display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap}
+.row{display:flex; gap:.5rem; flex-wrap:wrap; align-items:center}
+.undo{display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; padding:.55rem .85rem; border:1px solid var(--line); border-radius:8px; background:var(--surface); font-size:14px}
+.undo .grow{flex:1; min-width:0}
+.texts, .keep{display:flex; flex-direction:column; gap:.6rem}
+.keep p{margin:0; font-size:14px; max-width:36rem}
+#text-list{list-style:none; margin:0; padding:0; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+#text-list:empty{display:none}
+.item{display:flex; align-items:center; gap:.75rem; padding:.85rem 1rem; border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .open{flex:1; min-width:0; text-align:left; font:inherit; background:none; border:0; padding:0; cursor:pointer; color:inherit; display:flex; flex-direction:column; gap:.3rem}
+.item .open:focus-visible{outline:2px solid var(--accent); outline-offset:4px; border-radius:4px}
+.item .t-title{font-family:var(--font-read); font-size:17px; font-weight:600; overflow-wrap:anywhere}
+.item .open:hover .t-title{text-decoration:underline; text-underline-offset:3px}
+.item .t-meta{font-size:13px; color:var(--ink-soft)}
+.mini{height:4px; border-radius:2px; background:var(--line); overflow:hidden; max-width:16rem}
+.mini > div{height:100%; background:var(--accent)}
+.confirm{display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; font-size:14px}
+
+/* Reader */
+.bar{position:sticky; top:env(safe-area-inset-top, 0px); z-index:5; background:var(--bg); margin-inline:calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline:max(16px, env(safe-area-inset-left, 0px))}
+.bar-inner{display:flex; align-items:center; gap:.6rem; padding-block:.7rem; flex-wrap:wrap}
+#title-input{flex:1; min-width:8rem; font:inherit; font-family:var(--font-read); font-weight:600; font-size:16px; color:var(--ink); background:transparent; border:1px solid transparent; border-radius:6px; padding:.3rem .4rem; text-overflow:ellipsis}
+#title-input:hover{border-color:var(--line)}
+#r-status{font-size:13px; white-space:nowrap}
+.progress{height:3px; background:var(--line); max-width:42rem; margin-inline:auto; border-radius:2px; overflow:hidden}
+#r-bar{height:100%; width:0; background:var(--accent); transition:width .25s ease}
+.settings{display:grid; grid-template-columns:auto 1fr; gap:.7rem 1rem; align-items:center; padding:.6rem 0 .9rem; font-size:14px}
+.settings .hint{grid-column:2; font-size:13px; color:var(--ink-soft); margin-top:-.45rem}
+.lift-row{display:flex; align-items:center; gap:.75rem}
+.lift-row input{flex:1; min-width:0; accent-color:var(--accent)}
+#lift-v{min-width:3rem; font-weight:600}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; width:max-content}
+.seg button{font:inherit; font-size:14px; padding:.35rem .8rem; border:0; background:var(--surface); color:var(--ink); cursor:pointer; border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+.reset-row{grid-column:1 / -1; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:.7rem}
+#r-undo{margin:1rem auto 0; max-width:42rem}
+
+#mist-box{position:relative; isolation:isolate; margin-top:1.25rem; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:2rem 2.25rem 1rem; font-family:var(--font-read); font-size:19px; line-height:1.9; color:var(--ink); cursor:default; overflow-wrap:break-word}
+#mist-box p{margin:0 0 1.15rem}
+.w{color:transparent; text-shadow:0 0 5px var(--mist)}
+.w.d{color:var(--ink); text-shadow:none}
+#lens{position:absolute; left:0; top:0; border-radius:6px; background:var(--lens); opacity:0; pointer-events:none; z-index:-1; transition:opacity .12s ease}
+#lens.on{opacity:1}
+#marker{position:absolute; left:0; top:0; z-index:2; pointer-events:none; font-family:var(--font-ui); font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); line-height:1; white-space:nowrap}
+#r-end{text-align:center; font-size:13px; margin-top:1.25rem}
+
+/* Focus mode: only the text, the status and a way out */
+body.focus .bar-inner > :not(#r-status):not(#exit-focus-btn){display:none}
+body.focus .bar-inner{justify-content:space-between}
+body.focus #settings{display:none}
+body.focus #mist-box{margin-top:2rem}
+
+@media (max-width:560px){
+  #mist-box{padding:1.4rem 1.1rem .6rem; font-size:18px}
+  .settings{grid-template-columns:1fr}
+  .settings .hint{grid-column:1}
+}
+@media (prefers-reduced-motion: reduce){
+  #lens, #r-bar{transition:none}
+}
+</style>
+</head>
+<body>
+
+<main id="library" class="wrap">
+  <header class="lib-head">
+    <h1>Mist Reader</h1>
+    <p>Paste something you need to read. The mist lifts only where you rest your cursor, and what you clear stays clear.</p>
+  </header>
+  <div id="note" class="note" role="status" hidden></div>
+  <section class="paste" aria-labelledby="paste-label">
+    <label id="paste-label" for="paste-box" class="label">New text</label>
+    <textarea id="paste-box" placeholder="Paste here" spellcheck="false"></textarea>
+    <div class="paste-foot">
+      <span id="paste-size" class="muted tabular">Nothing pasted yet</span>
+      <div class="row">
+        <button id="sample-btn" class="btn ghost" type="button">Try a sample passage</button>
+        <button id="start-btn" class="btn primary" type="button" disabled>Start reading</button>
+      </div>
+    </div>
+  </section>
+  <div id="undo-bar" class="undo" role="status" hidden>
+    <span id="undo-msg" class="grow"></span>
+    <button id="undo-btn" class="btn link" type="button">Undo</button>
+    <button id="undo-close" class="btn link" type="button">Dismiss</button>
+  </div>
+  <section class="texts" aria-labelledby="texts-label">
+    <h2 id="texts-label" class="label">Your texts</h2>
+    <ul id="text-list"></ul>
+    <p id="empty" class="muted" style="margin:0">Texts you paste are kept here, with your place in each.</p>
+  </section>
+  <section class="keep" aria-labelledby="keep-label">
+    <h2 id="keep-label" class="label">Keeping your texts</h2>
+    <p class="muted">Your texts and your place in each are saved in this browser only. A backup file lets you get them back if the browser&rsquo;s data is cleared, or move them to another browser.</p>
+    <div class="row">
+      <button id="backup-btn" class="btn ghost small" type="button">Back up to a file</button>
+      <button id="restore-btn" class="btn ghost small" type="button">Restore from a backup</button>
+      <input type="file" id="restore-input" accept=".json,application/json" hidden>
+    </div>
+    <p id="keep-msg" class="muted" role="status" hidden></p>
+  </section>
+</main>
+
+<div id="reader" hidden>
+  <div class="bar">
+    <div class="bar-inner wrap">
+      <button id="back-btn" class="btn ghost small" type="button">&larr; Your texts</button>
+      <input id="title-input" aria-label="Title of this text" maxlength="120">
+      <span id="r-status" class="muted tabular"></span>
+      <button id="settings-btn" class="btn ghost small" type="button" aria-expanded="false" aria-controls="settings">Adjust</button>
+      <button id="focus-btn" class="btn ghost small" type="button">Focus</button>
+      <button id="exit-focus-btn" class="btn ghost small" type="button" hidden>Exit focus</button>
+    </div>
+    <div id="settings" class="settings wrap" hidden>
+      <label for="lift">Lift time</label>
+      <div class="lift-row">
+        <input type="range" id="lift" min="0.2" max="1.5" step="0.1" value="0.6">
+        <span id="lift-v" class="tabular">0.6 s</span>
+      </div>
+      <span class="hint">How long a word takes to clear while you rest on it.</span>
+      <span>Clearing width</span>
+      <div class="seg" role="group" aria-label="Clearing width">
+        <button type="button" id="zone-narrow" data-zone="narrow">Narrow</button>
+        <button type="button" id="zone-medium" data-zone="medium">Medium</button>
+        <button type="button" id="zone-wide" data-zone="wide">Wide</button>
+      </div>
+      <span class="hint">How far either side of the cursor words clear.</span>
+      <span>Clearing band</span>
+      <div class="seg" role="group" aria-label="Clearing band">
+        <button type="button" id="band-on">Show</button>
+        <button type="button" id="band-off">Hide</button>
+      </div>
+      <span class="hint">A tint over the words that are clearing right now.</span>
+      <div class="reset-row">
+        <span id="reset-ask" class="muted">Progress saves as you go.</span>
+        <button id="reset-btn" class="btn ghost small" type="button">Start over</button>
+        <span id="reset-confirm" class="confirm" hidden>
+          <span>Bring the mist back over the whole text?</span>
+          <button id="reset-yes" class="btn primary small" type="button">Start over</button>
+          <button id="reset-no" class="btn ghost small" type="button">Cancel</button>
+        </span>
+      </div>
+    </div>
+    <div class="progress"><div id="r-bar"></div></div>
+  </div>
+  <div id="r-note" class="note" role="status" hidden></div>
+  <div id="r-undo" class="undo" role="status" hidden>
+    <span id="r-undo-msg" class="grow"></span>
+    <button id="r-undo-btn" class="btn link" type="button">Undo</button>
+    <button id="r-undo-close" class="btn link" type="button">Dismiss</button>
+  </div>
+  <article id="mist-box" class="wrap" aria-label="Text">
+    <div id="lens" aria-hidden="true"></div>
+    <div id="marker" aria-hidden="true" hidden>You stopped here</div>
+    <div id="paras"></div>
+  </article>
+  <p id="r-end" class="wrap muted">End of text</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- constants ---------- */
+var LV = 35;                 // saved levels per word: '0'..'y' partial, 'z' cleared
+var TOKENIZER = 1;           // bump only with a migration: progress is keyed by word index
+var DEFAULT_WPM = 180;
+var ZONES = {narrow:50, medium:80, wide:120};   // half-width in px either side of the cursor
+var SAVE_EVERY = 1000;
+var PFX = 'mist.v1.';        // localStorage keys: mist.v1.text.<id>, mist.v1.body.<id>, mist.v1.prog.<id>
+
+var SAMPLE = [
+  "How fog forms",
+  "Fog is a cloud that touches the ground. It forms when air near the surface cools to its dew point, the temperature at which it can no longer hold all of its water as vapour. The extra water condenses onto tiny particles of dust, salt and smoke, and each particle becomes a droplet too small to fall.",
+  "The most common kind is radiation fog. On a clear, calm night the ground loses heat to the sky, and the thin layer of air resting on it cools with it. By dawn that layer may be saturated, and fog fills the valleys where the cold air has drained and pooled. It usually burns off by mid-morning, once the sun warms the ground again.",
+  "Advection fog works differently. It forms when moist air moves across a colder surface, such as warm ocean air drifting over a cold current. The air cools from below as it travels. This is the fog that rolls through coastal cities in summer, and it can last for days, because the cold water that feeds it does not warm up in the afternoon.",
+  "There are other kinds. Steam fog rises from lakes on cold autumn mornings, when frigid air passes over water that still holds the summer's heat. Upslope fog forms as air is pushed up the side of a mountain and cools as it rises.",
+  "Whatever the cause, fog limits how far we can see more than almost any other weather. A light rain barely affects visibility. A thick fog can cut it to a few metres, because each droplet scatters light in every direction, and there are millions of them in every cubic metre of air.",
+  "That scattering is also why fog looks white. The droplets are large compared with the wavelengths of visible light, so they scatter all colours about equally, and the mix of all colours reads as white."
+].join("\n\n");
+
+/* ---------- pure helpers ---------- */
+function normalize(raw){
+  var t = String(raw || '').replace(/\r\n?/g, '\n').replace(/ /g, ' ');
+  var paras = /\n[ \t]*\n/.test(t) ? t.split(/\n[ \t]*\n+/) : t.split(/\n+/);
+  var out = [];
+  for (var i = 0; i < paras.length; i++){
+    var ws = paras[i].split(/\s+/).filter(Boolean);
+    if (ws.length) out.push(ws.join(' '));
+  }
+  return out;
+}
+function countWords(paras){ var n = 0; for (var i = 0; i < paras.length; i++) n += paras[i].split(' ').length; return n; }
+function makeTitle(paras){
+  var first = paras[0] || 'Untitled';
+  if (first.length <= 60) return first;
+  var cut = first.lastIndexOf(' ', 60);
+  return first.slice(0, cut > 20 ? cut : 60) + '…';
+}
+function encodeLevels(cs){
+  var a = new Array(cs.length);
+  for (var i = 0; i < cs.length; i++){
+    var c = cs[i];
+    a[i] = c >= 1 ? 'z' : Math.max(0, Math.floor(c * LV)).toString(36);
+  }
+  return a.join('');
+}
+function decodeLevel(ch){ return ch === 'z' ? 1 : (parseInt(ch, 36) || 0) / LV; }
+function decodeLevels(s, n){
+  var out = new Array(n); s = s || '';
+  for (var i = 0; i < n; i++) out[i] = i < s.length ? decodeLevel(s.charAt(i)) : 0;
+  return out;
+}
+function mergeLevels(a, b){
+  // per-word max: progress only goes up within one generation
+  var n = Math.max(a.length, b.length), out = new Array(n);
+  for (var i = 0; i < n; i++){
+    var x = a.charAt(i) || '0', y = b.charAt(i) || '0';
+    out[i] = x > y ? x : y;
+  }
+  return out.join('');
+}
+function mergeProgress(local, incoming){
+  // the newer start-over wins; within the same one, progress only goes up
+  if (!local) return incoming;
+  if (!incoming) return local;
+  var gl = local.gen || 1, gi = incoming.gen || 1;
+  if (gi > gl) return incoming;
+  if (gi < gl) return local;
+  var levels = mergeLevels(local.levels || '', incoming.levels || '');
+  return {gen: gl, levels: levels, cleared: countDone(levels),
+          lastWord: (incoming.updatedAt || 0) > (local.updatedAt || 0) ? incoming.lastWord : local.lastWord,
+          activeMs: Math.max(local.activeMs || 0, incoming.activeMs || 0),
+          wordCount: local.wordCount || incoming.wordCount, updatedAt: Math.max(local.updatedAt || 0, incoming.updatedAt || 0)};
+}
+function countDone(levels){ var n = 0; for (var i = 0; i < levels.length; i++) if (levels.charCodeAt(i) === 122) n++; return n; }
+function fmt(n){ return Number(n).toLocaleString(); }
+function minutes(words, wpm){
+  if (words <= 0) return '';
+  var m = words / wpm;
+  return m < 1 ? 'under a minute' : 'about ' + Math.round(m) + ' min';
+}
+function whenText(ts){
+  if (!ts) return '';
+  var d = new Date(ts), now = new Date();
+  var day = function(x){ return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+  var diff = Math.round((day(now) - day(d)) / 86400000);
+  if (diff <= 0) return 'today';
+  if (diff === 1) return 'yesterday';
+  if (diff < 7) return diff + ' days ago';
+  return d.toLocaleDateString(undefined, {day:'numeric', month:'short'});
+}
+function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+window.__mist = {normalize:normalize, countWords:countWords, encodeLevels:encodeLevels, decodeLevels:decodeLevels, mergeLevels:mergeLevels, mergeProgress:mergeProgress, countDone:countDone};
+
+/* ---------- settings ---------- */
+function getSetting(k, d){ try { var v = localStorage.getItem('mist.set.' + k); return v === null ? d : v; } catch (e) { return d; } }
+function putSetting(k, v){ try { localStorage.setItem('mist.set.' + k, String(v)); } catch (e) {} }
+var liftT = parseFloat(getSetting('lift', '0.6')); if (!(liftT >= 0.2 && liftT <= 1.5)) liftT = 0.6;
+var zoneKey = getSetting('zone', 'medium'); if (!ZONES[zoneKey]) zoneKey = 'medium';
+var bandOn = getSetting('band', 'on') !== 'off';
+
+/* ---------- storage ----------
+   Every store has the same shape, so another one (a file, a server) can replace it later. */
+function storeError(e){
+  if (e && (e.code === 'quota_exceeded' || e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014)) return {code:'quota_exceeded'};
+  return {code: (e && e.code) || 'unavailable'};
+}
+function LocalStore(){
+  var cb = null, queued = false;
+  function get(k){ var v = localStorage.getItem(PFX + k); return v === null ? null : JSON.parse(v); }
+  function put(k, v){ localStorage.setItem(PFX + k, JSON.stringify(v)); }
+  function readAll(){
+    var T = new Map(), P = new Map();
+    for (var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (!k || k.indexOf(PFX) !== 0) continue;
+      var rest = k.slice(PFX.length);
+      try {
+        if (rest.indexOf('text.') === 0) T.set(rest.slice(5), JSON.parse(localStorage.getItem(k)));
+        else if (rest.indexOf('prog.') === 0) P.set(rest.slice(5), JSON.parse(localStorage.getItem(k)));
+      } catch (e) {}
+    }
+    return {T:T, P:P};
+  }
+  function emit(){
+    if (!cb || queued) return;
+    queued = true;
+    Promise.resolve().then(function(){
+      queued = false;
+      var a; try { a = readAll(); } catch (e) { return; }
+      cb(a.T, a.P, true);
+    });
+  }
+  function run(fn){
+    return new Promise(function(res, rej){
+      try { fn(); res(); emit(); } catch (e) { rej(storeError(e)); }
+    });
+  }
+  // another tab of this page saved something
+  window.addEventListener('storage', function(e){ if (e.key === null || (e.key && e.key.indexOf(PFX) === 0)) emit(); });
+  return {
+    persistent: true,
+    subscribeLibrary: function(f){ cb = f; emit(); return function(){ cb = null; }; },
+    readBody: function(id){
+      return new Promise(function(res, rej){
+        try { var b = get('body.' + id); if (b === null) rej({code:'missing'}); else res(b); } catch (e) { rej(storeError(e)); }
+      });
+    },
+    readProgress: function(id){ try { return get('prog.' + id); } catch (e) { return null; } },
+    createText: function(id, meta, body, prog){
+      return run(function(){
+        try { put('body.' + id, body); put('prog.' + id, prog); put('text.' + id, meta); }
+        catch (e) { try { localStorage.removeItem(PFX + 'body.' + id); localStorage.removeItem(PFX + 'prog.' + id); localStorage.removeItem(PFX + 'text.' + id); } catch (x) {} throw e; }
+      });
+    },
+    updateMeta: function(id, patch){ return run(function(){ var m = get('text.' + id); if (m) put('text.' + id, Object.assign(m, patch)); }); },
+    writeProgress: function(id, data){ return run(function(){ put('prog.' + id, data); }); },
+    deleteText: function(id){ return run(function(){ ['text.', 'prog.', 'body.'].forEach(function(k){ localStorage.removeItem(PFX + k + id); }); }); }
+  };
+}
+function MemoryStore(){
+  var T = new Map(), P = new Map(), B = new Map(), cb = null;
+  function emit(){ if (cb) Promise.resolve().then(function(){ cb(new Map(T), new Map(P), true); }); }
+  return {
+    persistent: false,
+    subscribeLibrary: function(f){ cb = f; emit(); return function(){ cb = null; }; },
+    readBody: function(id){ return B.has(id) ? Promise.resolve(B.get(id)) : Promise.reject({code:'missing'}); },
+    readProgress: function(id){ return P.get(id) || null; },
+    createText: function(id, meta, body, prog){ B.set(id, body); P.set(id, Object.assign({}, prog)); T.set(id, Object.assign({}, meta)); emit(); return Promise.resolve(); },
+    updateMeta: function(id, patch){ if (T.has(id)){ T.set(id, Object.assign({}, T.get(id), patch)); emit(); } return Promise.resolve(); },
+    writeProgress: function(id, d){ P.set(id, Object.assign({}, d)); emit(); return Promise.resolve(); },
+    deleteText: function(id){ T.delete(id); P.delete(id); B.delete(id); emit(); return Promise.resolve(); }
+  };
+}
+function storageWorks(){
+  try { localStorage.setItem(PFX + 'probe', '1'); localStorage.removeItem(PFX + 'probe'); return true; } catch (e) { return false; }
+}
+
+/* ---------- state ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var store = null, texts = new Map(), progress = new Map(), libLoaded = false;
+var bodies = new Map();     // id -> body string, cached for this visit
+var unsaved = new Map();    // id -> {meta, body} when the first save failed
+var R = null;               // the open reader
+var layoutV = 0;
+var libUndo = null, readerUndo = null;
+var pendingDelete = null;
+
+function showNote(el, msg){ el.textContent = msg; el.hidden = !msg; }
+function errText(e){
+  if (e && e.code === 'quota_exceeded') return 'The browser’s storage for this page is full. Back up, then delete a text you’ve finished to make room.';
+  return 'The browser didn’t allow it.';
+}
+
+/* ---------- pace ---------- */
+function pace(){
+  var words = 0, ms = 0;
+  progress.forEach(function(p, id){ if (R && R.id === id) return; words += p.cleared || 0; ms += p.activeMs || 0; });
+  if (R){ words += R.cleared; ms += R.activeMs; }
+  if (ms >= 120000 && words >= 150) return {wpm: Math.max(60, Math.min(600, words / (ms / 60000))), own: true};
+  return {wpm: DEFAULT_WPM, own: false};
+}
+
+/* ---------- library ---------- */
+var pasteBox = $('paste-box'), startBtn = $('start-btn'), pasteSize = $('paste-size');
+function updatePasteSize(){
+  var paras = normalize(pasteBox.value), n = paras.length ? countWords(paras) : 0;
+  startBtn.disabled = n === 0;
+  if (!n){ pasteSize.textContent = 'Nothing pasted yet'; return; }
+  var pc = pace();
+  pasteSize.textContent = fmt(n) + (n === 1 ? ' word' : ' words') + ' · ' + minutes(n, pc.wpm) + (pc.own ? ' at your pace' : '');
+}
+pasteBox.addEventListener('input', updatePasteSize);
+pasteBox.addEventListener('keydown', function(e){ if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !startBtn.disabled){ e.preventDefault(); startFromRaw(pasteBox.value); } });
+startBtn.addEventListener('click', function(){ startFromRaw(pasteBox.value); });
+$('sample-btn').addEventListener('click', function(){ startFromRaw(SAMPLE); });
+document.addEventListener('paste', function(e){
+  if ($('library').hidden) return;
+  var a = document.activeElement;
+  if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return;
+  var t = e.clipboardData && e.clipboardData.getData('text/plain');
+  if (t){ e.preventDefault(); pasteBox.value = t; pasteBox.focus(); updatePasteSize(); }
+});
+
+function startFromRaw(raw){
+  var paras = normalize(raw);
+  if (!paras.length) return;
+  var id = newId(), body = paras.join('\n'), n = countWords(paras);
+  var meta = {title: makeTitle(paras), wordCount: n, paraCount: paras.length, tokenizer: TOKENIZER, createdAt: Date.now()};
+  var prog = {gen: 1, levels: '0'.repeat(n), cleared: 0, lastWord: -1, activeMs: 0, wordCount: n, updatedAt: Date.now()};
+  bodies.set(id, body);
+  pasteBox.value = ''; updatePasteSize();
+  openReader(id, meta, body, prog);
+  store.createText(id, meta, body, prog).catch(function(e){
+    unsaved.set(id, {meta: meta, body: body});
+    if (R && R.id === id){ showNote($('r-note'), 'This text isn’t saved. ' + errText(e) + ' You can keep reading, but it won’t be here next time.'); $('r-note').dataset.kind = 'save'; }
+  });
+}
+
+function hideLibUndo(){ libUndo = null; $('undo-bar').hidden = true; }
+function showLibUndo(msg, fn){ libUndo = fn; $('undo-msg').textContent = msg; $('undo-bar').hidden = false; }
+$('undo-btn').addEventListener('click', function(){ var f = libUndo; hideLibUndo(); if (f) f(); });
+$('undo-close').addEventListener('click', hideLibUndo);
+
+function renderLibrary(){
+  var list = $('text-list');
+  var ids = Array.from(texts.keys());
+  ids.sort(function(a, b){
+    var ta = (progress.get(a) && progress.get(a).updatedAt) || texts.get(a).createdAt || 0;
+    var tb = (progress.get(b) && progress.get(b).updatedAt) || texts.get(b).createdAt || 0;
+    return tb - ta;
+  });
+  list.textContent = '';
+  var pc = pace();
+  ids.forEach(function(id){
+    var m = texts.get(id), p = progress.get(id) || {};
+    var total = m.wordCount || 0, done = p.cleared || 0, pct = total ? Math.floor(100 * done / total) : 0;
+    var pctText = done && !pct ? 'under 1%' : pct + '%';
+    var li = document.createElement('li'); li.className = 'item';
+    var open = document.createElement('button'); open.className = 'open'; open.type = 'button';
+    var t = document.createElement('span'); t.className = 't-title'; t.textContent = m.title || 'Untitled';
+    var meta = document.createElement('span'); meta.className = 't-meta tabular';
+    var bits = [fmt(total) + ' words'];
+    if (done >= total && total) bits.push('finished');
+    else if (!done) { bits.push('not started'); bits.push(minutes(total, pc.wpm)); }
+    else { bits.push(pctText + ' read'); bits.push(minutes(total - done, pc.wpm) + ' left'); }
+    if (p.updatedAt && done) bits.push('last read ' + whenText(p.updatedAt));
+    meta.textContent = bits.join(' · ');
+    var mini = document.createElement('div'); mini.className = 'mini';
+    var fill = document.createElement('div'); fill.style.width = pct + '%'; mini.appendChild(fill);
+    open.appendChild(t); open.appendChild(meta); open.appendChild(mini);
+    open.addEventListener('click', function(){ openFromLibrary(id); });
+    li.appendChild(open);
+    if (pendingDelete === id){
+      var c = document.createElement('div'); c.className = 'confirm';
+      var q = document.createElement('span'); q.textContent = 'Delete this text?';
+      var yes = document.createElement('button'); yes.type = 'button'; yes.className = 'btn primary small'; yes.textContent = 'Delete';
+      var no = document.createElement('button'); no.type = 'button'; no.className = 'btn ghost small'; no.textContent = 'Cancel';
+      yes.addEventListener('click', function(){ pendingDelete = null; deleteText(id); });
+      no.addEventListener('click', function(){ pendingDelete = null; renderLibrary(); });
+      c.appendChild(q); c.appendChild(yes); c.appendChild(no); li.appendChild(c);
+    } else {
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'btn ghost small'; del.textContent = 'Delete';
+      del.setAttribute('aria-label', 'Delete ' + (m.title || 'this text'));
+      del.addEventListener('click', function(){ pendingDelete = id; renderLibrary(); });
+      li.appendChild(del);
+    }
+    list.appendChild(li);
+  });
+  var empty = $('empty');
+  empty.hidden = ids.length > 0;
+  empty.textContent = libLoaded ? 'Texts you paste are kept here, with your place in each.' : 'Loading your texts…';
+  $('backup-btn').disabled = ids.length === 0;
+}
+
+function deleteText(id){
+  var meta = texts.get(id), prog = store.readProgress(id) || progress.get(id);
+  if (!meta) return;
+  var bodyP = bodies.has(id) ? Promise.resolve(bodies.get(id)) : store.readBody(id);
+  bodyP.then(function(body){
+    bodies.set(id, body);
+    return store.deleteText(id).then(function(){
+      showLibUndo('Deleted “' + (meta.title || 'this text') + '”.', function(){
+        store.createText(id, meta, body, prog || {gen:1, levels:'', cleared:0, lastWord:-1, activeMs:0, updatedAt:Date.now()})
+          .catch(function(e){ showNote($('note'), 'The text couldn’t be put back. ' + errText(e)); });
+      });
+    });
+  }).catch(function(e){ showNote($('note'), 'The text wasn’t deleted. ' + errText(e)); renderLibrary(); });
+}
+
+function openFromLibrary(id){
+  var meta = texts.get(id); if (!meta) return;
+  var bodyP = bodies.has(id) ? Promise.resolve(bodies.get(id)) : store.readBody(id);
+  bodyP.then(function(body){
+    bodies.set(id, body);
+    openReader(id, meta, body, store.readProgress(id) || progress.get(id) || {gen:1, levels:'', cleared:0, lastWord:-1, activeMs:0});
+  }).catch(function(){ showNote($('note'), 'This text couldn’t be opened. Its saved copy may have been cleared by the browser.'); });
+}
+
+/* ---------- backup and restore ---------- */
+function keepMsg(msg){ showNote($('keep-msg'), msg); }
+$('backup-btn').addEventListener('click', function(){
+  var ids = Array.from(texts.keys()), items = [];
+  var jobs = ids.map(function(id){
+    var bp = bodies.has(id) ? Promise.resolve(bodies.get(id)) : store.readBody(id);
+    return bp.then(function(body){ items.push({id: id, meta: texts.get(id), body: body, progress: store.readProgress(id) || progress.get(id) || null}); }, function(){});
+  });
+  Promise.all(jobs).then(function(){
+    var data = {app: 'mist-reader', version: 1, exportedAt: new Date().toISOString(), texts: items};
+    var blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+    var a = document.createElement('a'), d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mist-reader-backup-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);
+    keepMsg('Backed up ' + items.length + (items.length === 1 ? ' text.' : ' texts.') + ' Keep the file somewhere you’ll find it.');
+  });
+});
+$('restore-btn').addEventListener('click', function(){ $('restore-input').value = ''; $('restore-input').click(); });
+$('restore-input').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if (!f) return;
+  f.text().then(function(txt){
+    var data; try { data = JSON.parse(txt); } catch (e) { data = null; }
+    if (!data || data.app !== 'mist-reader' || !Array.isArray(data.texts)){ keepMsg('That file isn’t a Mist Reader backup.'); return; }
+    var added = 0, updated = 0, skipped = 0, failed = null, p = Promise.resolve();
+    data.texts.forEach(function(it){
+      p = p.then(function(){
+        if (!it || typeof it.id !== 'string' || !it.meta || typeof it.body !== 'string'){ skipped++; return; }
+        if ((it.meta.tokenizer || 1) !== TOKENIZER){ skipped++; return; }
+        if (!texts.has(it.id)){
+          bodies.set(it.id, it.body);
+          return store.createText(it.id, it.meta, it.body, it.progress || {gen:1, levels:'', cleared:0, lastWord:-1, activeMs:0, updatedAt:Date.now()}).then(function(){ added++; });
+        }
+        var merged = mergeProgress(store.readProgress(it.id), it.progress);
+        if (!merged) return;
+        return store.writeProgress(it.id, merged).then(function(){ updated++; });
+      }).catch(function(e){ failed = e; });
+    });
+    p.then(function(){
+      var parts = [];
+      if (added) parts.push('added ' + added + (added === 1 ? ' text' : ' texts'));
+      if (updated) parts.push('brought ' + updated + ' up to date');
+      if (skipped) parts.push('skipped ' + skipped + ' it couldn’t read');
+      var msg = parts.length ? 'Restored: ' + parts.join(', ') + '.' : 'Nothing to restore.';
+      if (failed) msg += ' Some texts weren’t restored. ' + errText(failed);
+      keepMsg(msg);
+    });
+  }).catch(function(){ keepMsg('That file couldn’t be read.'); });
+});
+
+/* ---------- reader ---------- */
+var box = $('mist-box'), parasEl = $('paras'), lens = $('lens'), marker = $('marker');
+
+function openReader(id, meta, body, prog){
+  if (R) closeReader();
+  hideLibUndo(); pendingDelete = null;
+  var paras = body.split('\n');
+  R = {id:id, meta:meta, words:[], paras:[], gen: prog.gen || 1, lastWord: typeof prog.lastWord === 'number' ? prog.lastWord : -1,
+       activeMs: prog.activeMs || 0, cleared: 0, dirty: false, saveTimer: 0,
+       inside: false, armed: false, anchor: null, cx: 0, cy: 0, last: 0, lastMove: 0, raf: 0, zone: [], lastWritten: prog.levels || '', markerIdx: -1, lh: 0};
+  parasEl.textContent = '';
+  var frag = document.createDocumentFragment();
+  for (var pi = 0; pi < paras.length; pi++){
+    var pEl = document.createElement('p'); pEl.setAttribute('data-p', pi);
+    var ws = paras[pi].split(' '), start = R.words.length;
+    for (var k = 0; k < ws.length; k++){
+      if (k) pEl.appendChild(document.createTextNode(' '));
+      var s = document.createElement('span'); s.className = 'w'; s.textContent = ws[k];
+      pEl.appendChild(s);
+      R.words.push({el:s, c:0, p:pi});
+    }
+    R.paras.push({el:pEl, start:start, end:R.words.length, geo:null, geoV:-1});
+    frag.appendChild(pEl);
+  }
+  parasEl.appendChild(frag);
+  var cs = decodeLevels(prog.levels, R.words.length);
+  for (var i = 0; i < R.words.length; i++){ R.words[i].c = cs[i]; if (cs[i] > 0) paint(R.words[i]); if (cs[i] >= 1) R.cleared++; }
+  $('title-input').value = meta.title || '';
+  $('library').hidden = true; $('reader').hidden = false;
+  $('r-undo').hidden = true; readerUndo = null;
+  showNote($('r-note'), store && !store.persistent ? $('note').textContent : '');
+  delete $('r-note').dataset.kind;
+  closeReset();
+  layoutV++;
+  updateStatus();
+  placeMarker();
+  requestAnimationFrame(resumeScroll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (R && R.id === id){ layoutV++; placeMarker(); if (!R.lastMove) resumeScroll(); } });
+}
+
+function resumeScroll(){
+  if (!R) return;
+  var target = R.lastWord >= 0 && R.lastWord < R.words.length ? R.words[R.lastWord].el : null;
+  if (!target){ window.scrollTo(0, 0); return; }
+  var y = target.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.4;
+  window.scrollTo(0, Math.max(0, y));
+}
+
+function closeReader(){
+  if (!R) return;
+  var r = R;
+  r.inside = false; if (r.raf) cancelAnimationFrame(r.raf);
+  if (r.saveTimer){ clearTimeout(r.saveTimer); r.saveTimer = 0; }
+  flush(r);
+  R = null;
+  lens.classList.remove('on'); marker.hidden = true;
+}
+
+function backToLibrary(){
+  exitFocus();
+  closeReader();
+  $('reader').hidden = true; $('library').hidden = false;
+  showNote($('r-note'), '');
+  renderLibrary(); updatePasteSize();
+  window.scrollTo(0, 0);
+}
+$('back-btn').addEventListener('click', backToLibrary);
+
+function paint(w){
+  var s = w.el.style;
+  if (w.c >= 1){ w.el.className = 'w d'; s.color = ''; s.textShadow = ''; }
+  else if (w.c <= 0){ w.el.className = 'w'; s.color = ''; s.textShadow = ''; }
+  else {
+    var k = w.c;
+    s.color = 'color-mix(in srgb, var(--ink) ' + Math.round(k * 100) + '%, transparent)';
+    s.textShadow = '0 0 ' + ((1 - k) * 5).toFixed(2) + 'px color-mix(in srgb, var(--mist) ' + Math.round((1 - k) * 100) + '%, transparent)';
+  }
+}
+
+function updateStatus(){
+  if (!R) return;
+  var total = R.words.length, done = R.cleared;
+  var st = $('r-status');
+  if (done >= total) st.textContent = 'Finished · all ' + fmt(total) + ' words';
+  else st.textContent = fmt(done) + ' of ' + fmt(total) + ' words · ' + minutes(total - done, pace().wpm) + ' left';
+  $('r-bar').style.width = (total ? (100 * done / total) : 0) + '%';
+}
+
+function geo(P){
+  if (P.geo && P.geoV === layoutV) return P.geo;
+  var g = new Array(P.end - P.start);
+  for (var i = P.start; i < P.end; i++){
+    var e = R.words[i].el;
+    g[i - P.start] = {x:e.offsetLeft, y:e.offsetTop, w:e.offsetWidth, h:e.offsetHeight};
+  }
+  P.geo = g; P.geoV = layoutV;
+  if (!R.lh || R.lhV !== layoutV){ R.lh = parseFloat(getComputedStyle(P.el).lineHeight) || 36; R.lhV = layoutV; }
+  return g;
+}
+
+function boxPoint(){
+  var r = box.getBoundingClientRect();
+  return {x: R.cx - r.left - box.clientLeft, y: R.cy - r.top - box.clientTop};
+}
+
+function hitTest(){
+  if (!R) return;
+  R.zone = [];
+  if (!R.inside){ updateLens(); return; }
+  var el = document.elementFromPoint(R.cx, R.cy);
+  var pEl = el && el.closest ? el.closest('#paras > p') : null;
+  if (!pEl){ updateLens(); return; }
+  var P = R.paras[+pEl.getAttribute('data-p')];
+  if (!P){ updateLens(); return; }
+  var g = geo(P), pt = boxPoint();
+  var bestY = null, bd = Infinity;
+  for (var k = 0; k < g.length; k++){
+    var d = Math.abs(g[k].y + g[k].h / 2 - pt.y);
+    if (d < bd){ bd = d; bestY = g[k].y; }
+  }
+  if (bestY === null || bd > R.lh / 2 + 1){ updateLens(); return; }
+  var half = ZONES[zoneKey];
+  for (var j = 0; j < g.length; j++){
+    if (Math.abs(g[j].y - bestY) < 2 && Math.abs(g[j].x + g[j].w / 2 - pt.x) <= half) R.zone.push(P.start + j);
+  }
+  updateLens();
+}
+
+function updateLens(){
+  if (!R || !bandOn){ lens.classList.remove('on'); return; }
+  var L = Infinity, Rt = -Infinity, T = 0, H = 0, any = false;
+  for (var n = 0; n < R.zone.length; n++){
+    var i = R.zone[n], w = R.words[i];
+    if (w.c >= 1) continue;
+    var P = R.paras[w.p], g = P.geo[i - P.start];
+    any = true; if (g.x < L) L = g.x; if (g.x + g.w > Rt) Rt = g.x + g.w; T = g.y; H = g.h;
+  }
+  if (!any){ lens.classList.remove('on'); return; }
+  lens.style.transform = 'translate(' + (L - 6) + 'px,' + (T - 3) + 'px)';
+  lens.style.width = (Rt - L + 12) + 'px';
+  lens.style.height = (H + 6) + 'px';
+  lens.classList.add('on');
+}
+
+function placeMarker(){
+  marker.hidden = true;
+  if (!R || R.lastWord < 0) { if (R) R.markerIdx = -1; return; }
+  var idx = -1;
+  for (var i = R.lastWord + 1; i < R.words.length; i++){ if (R.words[i].c < 1){ idx = i; break; } }
+  R.markerIdx = idx;
+  if (idx < 0) return;
+  var e = R.words[idx].el;
+  marker.style.transform = 'translate(' + e.offsetLeft + 'px,' + (e.offsetTop - 15) + 'px)';
+  marker.hidden = false;
+}
+function checkMarker(){
+  if (R && R.markerIdx >= 0 && R.words[R.markerIdx].c >= 1){ R.markerIdx = -1; marker.hidden = true; }
+}
+
+function frame(ts){
+  var r = R;
+  if (!r || !r.inside){ if (r) r.raf = 0; return; }
+  var raw = Math.max(0, (ts - r.last) / 1000); r.last = ts;
+  var dt = Math.min(0.05, raw);
+  var changed = false, completed = false, working = false;
+  for (var n = 0; n < r.zone.length; n++){
+    var w = r.words[r.zone[n]];
+    if (w.c >= 1) continue;
+    working = true;
+    w.c = Math.min(1, w.c + dt / liftT);
+    paint(w); changed = true;
+    if (w.c >= 1){ r.cleared++; r.lastWord = r.zone[n]; completed = true; }
+  }
+  if (working || ts - r.lastMove < 4000) r.activeMs += Math.min(raw, 0.25) * 1000;
+  if (changed) markDirty(r);
+  if (completed){ updateLens(); updateStatus(); checkMarker(); }
+  r.raf = requestAnimationFrame(frame);
+}
+
+// The mist reacts only after the pointer really moves: the reader opens under a resting cursor,
+// and words must not clear before the reader has done anything.
+function arm(e){
+  if (R.armed) return true;
+  if (!R.anchor){ R.anchor = {x: e.clientX, y: e.clientY}; return false; }
+  if (Math.abs(e.clientX - R.anchor.x) + Math.abs(e.clientY - R.anchor.y) < 4) return false;
+  R.armed = true; return true;
+}
+box.addEventListener('pointerenter', function(e){
+  if (!R || e.pointerType === 'touch' || !arm(e)) return;
+  R.cx = e.clientX; R.cy = e.clientY; R.inside = true;
+  R.last = performance.now(); R.lastMove = R.last;
+  hitTest();
+  if (!R.raf) R.raf = requestAnimationFrame(frame);
+});
+box.addEventListener('pointermove', function(e){
+  if (!R || e.pointerType === 'touch') return;
+  if (!arm(e)) return;
+  R.cx = e.clientX; R.cy = e.clientY; R.lastMove = performance.now();
+  if (!R.inside){ R.inside = true; R.last = R.lastMove; if (!R.raf) R.raf = requestAnimationFrame(frame); }
+  hitTest();
+});
+function leave(){ if (!R) return; R.inside = false; R.zone = []; updateLens(); flush(R); }
+box.addEventListener('pointerleave', leave);
+window.addEventListener('blur', leave);
+window.addEventListener('scroll', function(){ if (R && R.inside) hitTest(); }, {passive:true});
+window.addEventListener('resize', function(){ layoutV++; if (R){ hitTest(); placeMarker(); } });
+document.addEventListener('visibilitychange', function(){ if (document.hidden && R) flush(R); });
+window.addEventListener('pagehide', function(){ if (R) flush(R); });
+
+/* ---------- saving ---------- */
+function markDirty(r){
+  r.dirty = true;
+  if (!r.saveTimer) r.saveTimer = setTimeout(function(){ r.saveTimer = 0; flush(r); }, SAVE_EVERY);
+}
+// Writes go out synchronously, so a flush during page close still lands.
+function flush(r){
+  if (!r || !r.dirty || !store) return;
+  r.dirty = false;
+  var stored = store.readProgress(r.id);
+  if (stored && (stored.gen || 1) > r.gen) return;   // a newer start-over in another tab wins; onRemote adopts it
+  var levels = encodeLevels(r.words.map(function(w){ return w.c; }));
+  if (stored && (stored.gen || 1) === r.gen && stored.levels) levels = mergeLevels(levels, stored.levels);
+  var data = {gen: r.gen, levels: levels, cleared: countDone(levels), lastWord: r.lastWord,
+              activeMs: Math.round(Math.max(r.activeMs, (stored && stored.gen === r.gen && stored.activeMs) || 0)),
+              wordCount: r.words.length, updatedAt: Date.now()};
+  r.lastWritten = levels;
+  var write = unsaved.has(r.id)
+    ? store.createText(r.id, Object.assign({}, unsaved.get(r.id).meta, {title: r.meta.title}), unsaved.get(r.id).body, data).then(function(){ unsaved.delete(r.id); })
+    : store.writeProgress(r.id, data);
+  write.then(function(){
+    var n = $('r-note');
+    if (R === r && n.dataset.kind === 'save'){ showNote(n, ''); delete n.dataset.kind; }
+  }, function(e){
+    r.dirty = true;
+    if (R === r){ showNote($('r-note'), 'Your latest progress isn’t saved. ' + errText(e)); $('r-note').dataset.kind = 'save'; }
+    setTimeout(function(){ flush(r); }, 10000);
+  });
+}
+
+function onRemote(p){
+  // another tab saved progress for the open text
+  if (!R || !p || p.levels === R.lastWritten) return;
+  var g = p.gen || 1, n = R.words.length, cs = decodeLevels(p.levels, n), i;
+  if (g > R.gen){
+    R.gen = g; R.cleared = 0; R.lastWord = typeof p.lastWord === 'number' ? p.lastWord : -1;
+    for (i = 0; i < n; i++){ R.words[i].c = cs[i]; paint(R.words[i]); if (cs[i] >= 1) R.cleared++; }
+  } else if (g === R.gen){
+    for (i = 0; i < n; i++){
+      var w = R.words[i];
+      if (cs[i] > w.c){ var was = w.c; w.c = cs[i]; paint(w); if (w.c >= 1 && was < 1) R.cleared++; }
+    }
+  } else return;
+  R.lastWritten = p.levels;
+  updateLens(); updateStatus(); checkMarker();
+}
+
+/* ---------- title ---------- */
+$('title-input').addEventListener('change', function(){
+  if (!R) return;
+  var t = this.value.trim() || 'Untitled', id = R.id;
+  this.value = t; R.meta.title = t;
+  if (unsaved.has(id)) return;   // the title goes out with the retried first save
+  store.updateMeta(id, {title: t}).catch(function(e){ if (R && R.id === id) showNote($('r-note'), 'The new title isn’t saved. ' + errText(e)); });
+});
+$('title-input').addEventListener('keydown', function(e){ if (e.key === 'Enter') this.blur(); });
+
+/* ---------- adjust ---------- */
+var lift = $('lift'), liftV = $('lift-v');
+lift.value = liftT; liftV.textContent = liftT.toFixed(1) + ' s';
+lift.addEventListener('input', function(){ liftT = parseFloat(lift.value); liftV.textContent = liftT.toFixed(1) + ' s'; putSetting('lift', liftT); });
+function paintSeg(){
+  ['narrow','medium','wide'].forEach(function(z){ $('zone-' + z).setAttribute('aria-pressed', z === zoneKey ? 'true' : 'false'); });
+  $('band-on').setAttribute('aria-pressed', bandOn ? 'true' : 'false');
+  $('band-off').setAttribute('aria-pressed', bandOn ? 'false' : 'true');
+}
+['narrow','medium','wide'].forEach(function(z){ $('zone-' + z).addEventListener('click', function(){ zoneKey = z; putSetting('zone', z); paintSeg(); hitTest(); }); });
+$('band-on').addEventListener('click', function(){ bandOn = true; putSetting('band', 'on'); paintSeg(); updateLens(); });
+$('band-off').addEventListener('click', function(){ bandOn = false; putSetting('band', 'off'); paintSeg(); updateLens(); });
+paintSeg();
+$('settings-btn').addEventListener('click', function(){
+  var s = $('settings'), open = s.hidden;
+  s.hidden = !open; this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  layoutV++; if (R) placeMarker();
+});
+
+/* ---------- start over ---------- */
+function closeReset(){ $('reset-confirm').hidden = true; $('reset-btn').hidden = false; $('reset-ask').hidden = false; }
+$('reset-btn').addEventListener('click', function(){ $('reset-confirm').hidden = false; $('reset-btn').hidden = true; $('reset-ask').hidden = true; });
+$('reset-no').addEventListener('click', closeReset);
+$('reset-yes').addEventListener('click', function(){
+  closeReset();
+  if (!R) return;
+  var r = R, prev = {cs: r.words.map(function(w){ return w.c; }), lastWord: r.lastWord};
+  var stored = store.readProgress(r.id);
+  r.gen = Math.max(r.gen, (stored && stored.gen) || 1) + 1;
+  r.words.forEach(function(w){ w.c = 0; paint(w); });
+  r.cleared = 0; r.lastWord = -1;
+  updateStatus(); placeMarker(); updateLens();
+  r.dirty = true; flush(r);
+  readerUndo = function(){
+    if (R !== r) return;
+    r.gen += 1; r.cleared = 0;
+    r.words.forEach(function(w, i){ w.c = prev.cs[i]; paint(w); if (w.c >= 1) r.cleared++; });
+    r.lastWord = prev.lastWord;
+    updateStatus(); placeMarker(); updateLens();
+    r.dirty = true; flush(r);
+  };
+  $('r-undo-msg').textContent = 'The mist is back over the whole text.';
+  $('r-undo').hidden = false;
+  window.scrollTo(0, 0);
+});
+$('r-undo-btn').addEventListener('click', function(){ var f = readerUndo; readerUndo = null; $('r-undo').hidden = true; if (f) f(); });
+$('r-undo-close').addEventListener('click', function(){ readerUndo = null; $('r-undo').hidden = true; });
+
+/* ---------- focus mode ---------- */
+function exitFocus(){
+  document.body.classList.remove('focus');
+  $('exit-focus-btn').hidden = true;
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
+}
+$('focus-btn').addEventListener('click', function(){
+  document.body.classList.add('focus');
+  $('exit-focus-btn').hidden = false;
+  $('settings').hidden = true; $('settings-btn').setAttribute('aria-expanded', 'false');
+  var el = document.documentElement;
+  if (el.requestFullscreen){ try { var p = el.requestFullscreen(); if (p && p.catch) p.catch(function(){}); } catch (e) {} }
+  layoutV++;
+});
+$('exit-focus-btn').addEventListener('click', exitFocus);
+document.addEventListener('fullscreenchange', function(){ if (!document.fullscreenElement) { document.body.classList.remove('focus'); $('exit-focus-btn').hidden = true; } layoutV++; if (R) placeMarker(); });
+
+/* ---------- start ---------- */
+function init(){
+  if (storageWorks()){
+    store = LocalStore();
+  } else {
+    store = MemoryStore();
+    showNote($('note'), 'This browser isn’t letting the page save anything, so texts and progress will be lost when you close it. A private window or blocked site data can cause this.');
+  }
+  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches){
+    showNote($('note'), ($('note').textContent ? $('note').textContent + ' ' : '') + 'Mist Reader works with a mouse or trackpad. On a touch screen the mist won’t lift.');
+  }
+  store.subscribeLibrary(function(t, p){
+    texts = t; progress = p; libLoaded = true;
+    renderLibrary();
+    if (R && p.has(R.id)) onRemote(p.get(R.id));
+  });
+  renderLibrary(); updatePasteSize();
+}
+init();
+})();
+</script>
+</body>
+</html>
