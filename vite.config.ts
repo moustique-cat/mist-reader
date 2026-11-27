@@ -1,5 +1,5 @@
 import { defineConfig } from "vitest/config";
-import { inlineAssets } from "./build/inline-assets";
+import { inlineAssets } from "./build/inline-assets.ts";
 
 export default defineConfig({
   base: "/mist-reader/",
