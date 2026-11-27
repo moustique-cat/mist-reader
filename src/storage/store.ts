@@ -11,7 +11,7 @@ export type LibraryListener = (
 export interface Store {
   readonly persistent: boolean;
   subscribeLibrary(cb: LibraryListener): () => void;
-  /** Rejects StoreError{code:'missing'} for an unknown id. */
+  /** Rejects StoreError{code:'missing'} for an unknown id or a stored body that isn't a string. */
   readBody(id: string): Promise<string>;
   /** Synchronous; reads storage directly, never a cache. */
   readProgress(id: string): Progress | null;

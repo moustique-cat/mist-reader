@@ -68,6 +68,17 @@ describe("local store", () => {
     expect([...cb.mock.calls[0]![0].keys()]).toEqual(["a"]);
   });
 
+  it("rejects a corrupt body as missing", async () => {
+    const store = createLocalStore(localStorage, window);
+    await store.createText("a", meta, "one two three", prog);
+    for (const raw of ['{"words":3}', "[]", "7"]) {
+      localStorage.setItem("mist.v1.body.a", raw);
+      await expect(store.readBody("a")).rejects.toMatchObject({
+        code: "missing",
+      });
+    }
+  });
+
   it("does not re-read storage after its own writes", async () => {
     const store = createLocalStore(localStorage, window);
     await store.createText("a", meta, "b", prog);

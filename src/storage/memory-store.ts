@@ -13,10 +13,10 @@ export function createMemoryStore(): Store {
     persistent: false,
     subscribeLibrary: (cb) => notifier.subscribe(cb),
     readBody(id) {
-      const b = bodies.get(id);
-      return b === undefined
-        ? Promise.reject(new StoreError("missing"))
-        : Promise.resolve(b);
+      const b: unknown = bodies.get(id);
+      return typeof b === "string"
+        ? Promise.resolve(b)
+        : Promise.reject(new StoreError("missing"));
     },
     readProgress: (id) => progress.get(id) ?? null,
     createText(id, meta, body, prog) {

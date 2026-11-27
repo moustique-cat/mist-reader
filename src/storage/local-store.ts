@@ -94,10 +94,11 @@ export function createLocalStore(
       }),
     readBody(id) {
       try {
-        const b = get<string>("body." + id);
-        return b === null
-          ? Promise.reject(new StoreError("missing"))
-          : Promise.resolve(b);
+        const b = get<unknown>("body." + id);
+        // A body that isn't a string can't be shown: treat it as gone.
+        return typeof b === "string"
+          ? Promise.resolve(b)
+          : Promise.reject(new StoreError("missing"));
       } catch (e) {
         return Promise.reject(toStoreError(e));
       }

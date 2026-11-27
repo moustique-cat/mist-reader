@@ -65,3 +65,25 @@ test("missing body shows a note @library", async ({ page }) => {
   await expect(page.locator("#reader")).toBeHidden();
   await expect(page.locator("#text-list li")).toHaveCount(2);
 });
+
+test("corrupt body shows a note @library", async ({ page }) => {
+  await page.goto("./");
+  await seedTexts(page, [
+    { id: "bad", body: "bad one two", title: "Bad" },
+    { id: "kept", body: "kept three four", title: "Kept" },
+  ]);
+  await page.evaluate(() =>
+    localStorage.setItem("mist.v1.body.bad", '{"words":3}'),
+  );
+  await page.reload();
+  await page
+    .locator("#text-list li", { hasText: "Bad" })
+    .locator(".open")
+    .click();
+  await expect(page.locator("#note")).toHaveText(
+    "This text couldn’t be opened. Its saved copy may have been cleared by the browser.",
+  );
+  await expect(page.locator("#library")).toBeVisible();
+  await expect(page.locator("#reader")).toBeHidden();
+  await expect(page.locator("#text-list li")).toHaveCount(2);
+});
