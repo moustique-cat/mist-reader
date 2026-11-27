@@ -1,7 +1,7 @@
 # Mist Reader: project structure and optimisation — design
 
 Date: 2026-11-27
-Status: draft for approval (builder check done)
+Status: approved 2026-11-27
 
 ## Intent
 
