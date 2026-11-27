@@ -43,6 +43,18 @@ test("nothing clears before the pointer moves @reader", async ({ page }) => {
   await page.mouse.move(400, 250);
   await page.locator("#paste-box").press("Control+Enter");
   await expect(page.locator("#reader")).toBeVisible();
+  // Precondition: a word really sits under the parked pointer.
+  const boxes = await page.locator("#paras .w").evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, h: r.height };
+    }),
+  );
+  expect(
+    boxes.some(
+      (b) => 400 >= b.x && 400 <= b.x + b.w && 250 >= b.y && 250 <= b.y + b.h,
+    ),
+  ).toBe(true);
   await page.waitForTimeout(800);
   await expect(page.locator(".w.d")).toHaveCount(0);
 });
