@@ -8,11 +8,11 @@ This is a proof of concept: one HTML file, no build step, no account and no serv
 
 ## Open it
 
-**From GitHub Pages (recommended).** In this repository, go to **Settings → Pages**. Under "Build and deployment", choose **Deploy from a branch**, pick the branch and **/ (root)**, then **Save**. After a minute or two the page is at:
+**From GitHub Pages (recommended).** In this repository, go to **Settings → Pages**. Under "Build and deployment", choose **Deploy from a branch**, pick the branch `poc-standalone` (or `main`, once this is merged) and **/ (root)**, then **Save**. After a minute or two the page is at:
 
 https://moustique-cat.github.io/mist-reader/
 
-**From the file.** Download `index.html` and open it in your browser. This works, but the browser ties your saved texts to that exact file location: move or rename the file and your texts won't show (they reappear if you put it back).
+**From the file.** You can also download `index.html` and open it directly. Browsers differ in how they save for a page opened this way: some tie saved texts to the exact file location, and some may not keep them reliably. It's fine for a quick look; for texts you want to come back to, use GitHub Pages.
 
 Use a mouse or trackpad. On a touch screen the mist doesn't lift.
 
