@@ -1,7 +1,11 @@
 import { TOKENIZER } from "../core/constants";
 import { backupFileName } from "../core/format";
-import { blankProgress, mergeProgress } from "../core/progress";
-import type { BackupFile, BackupItem, Progress, TextMeta } from "../core/types";
+import {
+  blankProgress,
+  mergeProgress,
+  progressFromBackup,
+} from "../core/progress";
+import type { BackupFile, BackupItem, TextMeta } from "../core/types";
 import type { AppState } from "./app-state";
 import { byId } from "./dom";
 import { errorText, showNote } from "./notes";
@@ -86,7 +90,7 @@ export function wireBackup(state: AppState, keepMsg: HTMLElement): void {
         let skipped = 0;
         let failed: unknown = null;
 
-        // Items are untrusted: only what the original checked is checked.
+        // Items are untrusted: the original's checks, and progress is checked too.
         const restoreOne = (it: unknown): Promise<void> | undefined => {
           if (
             !isRecord(it) ||
@@ -102,7 +106,8 @@ export function wireBackup(state: AppState, keepMsg: HTMLElement): void {
             skipped++;
             return;
           }
-          const progress = it.progress as Progress | null;
+          // Malformed progress counts as none, so it can't lower saved progress.
+          const progress = progressFromBackup(it.progress);
           if (!state.texts.has(it.id)) {
             state.bodies.set(it.id, it.body);
             return state.store

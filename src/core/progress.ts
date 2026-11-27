@@ -17,6 +17,19 @@ export function blankProgress(wordCount: number, now: number): Progress {
   };
 }
 
+/**
+ * A backup item's progress, or null when it can't be used: it must be an
+ * object with string `levels`, and a numeric `gen` if it has one. Restore
+ * reads null as "no progress", so a malformed file never lowers progress.
+ */
+export function progressFromBackup(v: unknown): Progress | null {
+  if (typeof v !== "object" || v === null) return null;
+  const p = v as Record<string, unknown>;
+  if (typeof p.levels !== "string") return null;
+  if (p.gen !== undefined && typeof p.gen !== "number") return null;
+  return v as Progress;
+}
+
 /** The newer start-over wins; within the same one, progress only goes up. */
 export function mergeProgress(
   local: Progress | null,

@@ -2,6 +2,7 @@ import {
   expect,
   fastLift,
   longWords,
+  readStorage,
   restOn,
   seedTexts,
   startReading,
@@ -92,6 +93,53 @@ test("restore adds missing texts @library", async ({ page }) => {
   await restore(page, text);
   await expect(page.locator("#keep-msg")).toHaveText("Restored: added 1 text.");
   await expect(page.locator("#text-list li")).toHaveCount(1);
+});
+
+test("restore ignores malformed progress @library", async ({ page }) => {
+  await seedTexts(page, [
+    { id: "a", body: "alpha one two", title: "Alpha", levels: "zz0" },
+  ]);
+  await expect(page.locator("#text-list li")).toHaveCount(1);
+  const before = (await readStorage(page))["mist.v1.prog.a"];
+  const meta = (title: string) => ({
+    title,
+    wordCount: 3,
+    paraCount: 1,
+    tokenizer: 1,
+    createdAt: 1,
+  });
+  const file = {
+    app: "mist-reader",
+    version: 1,
+    exportedAt: "2026-01-01T00:00:00.000Z",
+    texts: [
+      {
+        id: "a",
+        meta: meta("Alpha"),
+        body: "alpha one two",
+        progress: { gen: 1, levels: 5 },
+      },
+      {
+        id: "b",
+        meta: meta("Beta"),
+        body: "beta three four",
+        progress: { gen: "9", levels: "zzz" },
+      },
+    ],
+  };
+  await restore(page, JSON.stringify(file));
+  await expect(page.locator("#keep-msg")).toHaveText(
+    "Restored: added 1 text, brought 1 up to date.",
+  );
+  const saved = await readStorage(page);
+  // The existing text keeps its progress; the new one starts blank.
+  expect(saved["mist.v1.prog.a"]).toBe(before);
+  expect(JSON.parse(saved["mist.v1.prog.b"])).toMatchObject({
+    gen: 1,
+    levels: "",
+    cleared: 0,
+    lastWord: -1,
+  });
 });
 
 test.describe("malformed backups", () => {

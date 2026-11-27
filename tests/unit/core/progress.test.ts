@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   blankProgress,
   mergeProgress,
+  progressFromBackup,
   progressToSave,
   remoteUpdate,
 } from "../../../src/core/progress";
@@ -72,6 +73,28 @@ describe("mergeProgress", () => {
   it("counts a missing gen as 1", () => {
     const old = { ...a, gen: undefined } as unknown as Progress;
     expect(mergeProgress(old, b)?.gen).toBe(1);
+  });
+});
+
+describe("progressFromBackup", () => {
+  it("keeps progress with string levels", () => {
+    const p = prog({ gen: 2, levels: "z0" });
+    expect(progressFromBackup(p)).toBe(p);
+    const noGen = { levels: "zz" };
+    expect(progressFromBackup(noGen)).toBe(noGen);
+  });
+  it("drops anything that isn't an object", () => {
+    for (const v of [null, undefined, "zz", 5, true])
+      expect(progressFromBackup(v)).toBeNull();
+  });
+  it("drops progress whose levels aren't a string", () => {
+    for (const levels of [5, null, ["z"], { 0: "z" }, undefined])
+      expect(progressFromBackup({ ...prog({}), levels })).toBeNull();
+    expect(progressFromBackup({ gen: 1 })).toBeNull();
+  });
+  it("drops progress whose gen isn't a number", () => {
+    for (const gen of ["2", null, {}])
+      expect(progressFromBackup({ ...prog({}), gen })).toBeNull();
   });
 });
 
