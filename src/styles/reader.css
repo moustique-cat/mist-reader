@@ -1,0 +1,215 @@
+/* Reader */
+.bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  background: var(--bg);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+}
+.bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.7rem;
+  flex-wrap: wrap;
+}
+#title-input {
+  flex: 1;
+  min-width: 8rem;
+  font: inherit;
+  font-family: var(--font-read);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0.3rem 0.4rem;
+  text-overflow: ellipsis;
+}
+#title-input:hover {
+  border-color: var(--line);
+}
+#r-status {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.progress {
+  height: 3px;
+  background: var(--line);
+  max-width: 42rem;
+  margin-inline: auto;
+  border-radius: 2px;
+  overflow: hidden;
+}
+#r-bar {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+.settings {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.7rem 1rem;
+  align-items: center;
+  padding: 0.6rem 0 0.9rem;
+  font-size: 14px;
+}
+.settings .hint {
+  grid-column: 2;
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: -0.45rem;
+}
+.lift-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.lift-row input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+#lift-v {
+  min-width: 3rem;
+  font-weight: 600;
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  width: max-content;
+}
+.seg button {
+  font: inherit;
+  font-size: 14px;
+  padding: 0.35rem 0.8rem;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  border-left: 1px solid var(--line);
+}
+.seg button:first-child {
+  border-left: 0;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.seg button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.reset-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 0.7rem;
+}
+#r-undo {
+  margin: 1rem auto 0;
+  max-width: 42rem;
+}
+
+#mist-box {
+  position: relative;
+  isolation: isolate;
+  margin-top: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 2rem 2.25rem 1rem;
+  font-family: var(--font-read);
+  font-size: 19px;
+  line-height: 1.9;
+  color: var(--ink);
+  cursor: default;
+  overflow-wrap: break-word;
+}
+#mist-box p {
+  margin: 0 0 1.15rem;
+}
+.w {
+  color: transparent;
+  text-shadow: 0 0 5px var(--mist);
+}
+.w.d {
+  color: var(--ink);
+  text-shadow: none;
+}
+#lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 6px;
+  background: var(--lens);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 0.12s ease;
+}
+#lens.on {
+  opacity: 1;
+}
+#marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  line-height: 1;
+  white-space: nowrap;
+}
+#r-end {
+  text-align: center;
+  font-size: 13px;
+  margin-top: 1.25rem;
+}
+
+/* Focus mode: only the text, the status and a way out */
+body.focus .bar-inner > :not(#r-status):not(#exit-focus-btn) {
+  display: none;
+}
+body.focus .bar-inner {
+  justify-content: space-between;
+}
+body.focus #settings {
+  display: none;
+}
+body.focus #mist-box {
+  margin-top: 2rem;
+}
+
+@media (max-width: 560px) {
+  #mist-box {
+    padding: 1.4rem 1.1rem 0.6rem;
+    font-size: 18px;
+  }
+  .settings {
+    grid-template-columns: 1fr;
+  }
+  .settings .hint {
+    grid-column: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lens,
+  #r-bar {
+    transition: none;
+  }
+}

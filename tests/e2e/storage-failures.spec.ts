@@ -3,6 +3,7 @@ import {
   fastLift,
   longWords,
   restOn,
+  seedTexts,
   startReading,
   test,
 } from "./helpers";
@@ -43,4 +44,24 @@ test("full storage on first save @reader", async ({ page }) => {
   );
   await restOn(page, page.locator("#paras .w").first(), 500);
   await expect(page.locator(".w.d")).toHaveCount(1);
+});
+
+test("missing body shows a note @library", async ({ page }) => {
+  await page.goto("./");
+  await seedTexts(page, [
+    { id: "gone", body: "lost one two", title: "Lost" },
+    { id: "kept", body: "kept three four", title: "Kept" },
+  ]);
+  await page.evaluate(() => localStorage.removeItem("mist.v1.body.gone"));
+  await page.reload();
+  await expect(page.locator("#text-list li")).toHaveCount(2);
+  await page
+    .locator("#text-list li", { hasText: "Lost" })
+    .locator(".open")
+    .click();
+  await expect(page.locator("#note")).toHaveText(
+    "This text couldn’t be opened. Its saved copy may have been cleared by the browser.",
+  );
+  await expect(page.locator("#reader")).toBeHidden();
+  await expect(page.locator("#text-list li")).toHaveCount(2);
 });

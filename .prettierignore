@@ -4,6 +4,4 @@ package-lock.json
 playwright-report
 test-results
 .superpowers
-# legacy page until Task 6
-index.html
 tests/fixtures/*.json
