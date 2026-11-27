@@ -1,7 +1,7 @@
 # Mist Reader: project structure and optimisation — design
 
 Date: 2026-11-27
-Status: draft for approval
+Status: draft for approval (builder check done)
 
 ## Intent
 
@@ -83,6 +83,8 @@ backup files. Tests must pin them.
 - **Saving on close**: progress is written synchronously on `pagehide`,
   `visibilitychange` (hidden) and window `blur`, so nothing is lost when the
   tab closes.
+- **Only one data format exists.** The repository history has one version of
+  `index.html`, so the fixtures only need to cover the current format.
 
 ### Platform
 
@@ -192,7 +194,11 @@ Principles for the split:
   `readBody`, `readProgress`, `createText`, `updateMeta`, `writeProgress`,
   `deleteText`, `persistent`), typed as an interface both stores implement.
   `readProgress` stays synchronous, because the close-time flush depends on
-  it.
+  it, and keeps reading straight from localStorage, so a write from another
+  tab is never missed.
+- Behaviour is preserved as it is, quirks included. A clear bug found along
+  the way is fixed only in its own commit, with a test, and listed in the PR;
+  nothing that touches the saved-data formats changes.
 
 ### Testing strategy (decided)
 
@@ -230,6 +236,9 @@ Each item comes from measuring or reading the current page:
    `@fontsource-variable/inter` and `@fontsource-variable/literata` packages.
    Their CSS uses `unicode-range`, so browsers download only the scripts a
    page needs. This also makes the README's "nothing is sent anywhere" true.
+   Use the Literata files that include the optical-size axis. The packages
+   name the families `"Inter Variable"` and `"Literata Variable"`; the
+   existing system-font fallbacks stay after them.
 2. **Stop wasted work on every save.** Today each progress save (about once a
    second while reading) re-reads and re-parses every `mist.v1.*` key and
    rebuilds the hidden library list. Instead:
@@ -239,11 +248,21 @@ Each item comes from measuring or reading the current page:
      everything when the key is `null`, i.e. storage was cleared);
    - the library re-renders only when it is visible, or is marked stale and
      re-rendered when it is next shown.
-3. **Production build**: minified, hashed JS and CSS with long-lived
-   caching; markup stays in `index.html`.
-4. **Budgets checked in CI**: no third-party requests on load; total
-   JS + CSS (gzipped, excluding font files) no larger than today's whole page
-   gzipped (15.1 kB).
+3. **Production build inlines the minified CSS and JS into `index.html`.**
+   GitHub Pages gives every file a fixed 10-minute cache lifetime and allows
+   no custom headers, so separate CSS and JS files would add a round trip
+   before first paint on every return visit. Inlined, a return visit costs
+   one request before paint, as today. Font files stay separate, hashed
+   files; the two Latin font files used on first paint (Inter and Literata,
+   upright) get `<link rel="preload">` so they are fetched as soon as the
+   HTML arrives.
+   Known trade-off: on a return visit more than 10 minutes later, the fonts
+   are rechecked with the server instead of coming fresh from Google's
+   long-lived cache. On a slow connection the reading font may visibly swap
+   in. That is the price of not contacting Google, and was judged worth it.
+4. **Budgets checked in CI**: the built `index.html` gzipped is no larger
+   than today's page gzipped (15.1 kB); on load, the page requests only
+   `index.html` and same-origin font files (no third parties).
 
 Not changed: the per-word span rendering, the `requestAnimationFrame` loop,
 and the geometry cache. They measured fine.
@@ -269,9 +288,16 @@ Removed: the GitHub Pages setup steps (deployment is automatic now), the
 - Work on branch `restructure-project`, opened as one pull request to
   `main`, in reviewable commits (tests first, then the move, then
   optimisations, then docs).
-- After merge, the owner switches **Settings → Pages → Source** to
-  **GitHub Actions** (one-time). The PR description says so. The stale
-  `poc-standalone` branch can then be deleted — the owner's call.
+- **Before merging**, the owner switches **Settings → Pages → Source** to
+  **GitHub Actions** (one-time). It isn't known whether Pages currently
+  publishes `main` or `poc-standalone` (the API is unreachable from the
+  build environment). Switching first is safe either way: the current
+  deployment stays live until the first workflow deploy, and merging can
+  then never publish raw source. The PR description gives this order.
+- The deploy workflow also has a manual trigger (`workflow_dispatch`), so
+  the first deploy can be re-run if needed.
+- Once the new deploy is live, the stale `poc-standalone` branch can be
+  deleted. That is the owner's call.
 
 ## Left to the builder
 
