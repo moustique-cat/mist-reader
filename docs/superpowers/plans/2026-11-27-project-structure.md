@@ -66,11 +66,13 @@ tests/fixtures/legacy-storage.json, legacy-backup.json, README.md
 ### Task 1: Toolchain and a test harness for the original page
 
 **Files:**
+
 - Create: `package.json`, `.nvmrc`, `.editorconfig`, `.gitignore`, `.prettierignore`, `eslint.config.js`, `tsconfig.json`, `vite.config.ts`, `playwright.config.ts`, `tests/e2e/helpers.ts`, `tests/e2e/smoke.spec.ts`
 - Create: `tests/e2e/legacy/index.html` (byte-for-byte copy of the current `index.html`)
 - Leave: the root `index.html` unchanged in this task
 
 **Interfaces:**
+
 - Produces:
   - npm scripts: `dev`, `build`, `preview`, `typecheck` (`tsc --noEmit`), `lint` (`eslint .`), `format` (`prettier --write .`), `format:check`, `test` (`vitest run --passWithNoTests`; the flag goes in Task 4), `test:e2e` (`playwright test`), `test:e2e:legacy` (`E2E_TARGET=legacy playwright test`), and `check`: format:check → lint → typecheck → test → build → test:e2e.
   - Playwright `E2E_TARGET` env: `legacy` serves `tests/e2e/legacy` with `vite preview --outDir tests/e2e/legacy --port 4174 --strictPort`. `app` (the default) serves `dist` with `vite preview --port 4173 --strictPort`. `baseURL` is `http://localhost:<port>/mist-reader/`.
@@ -88,11 +90,13 @@ tests/fixtures/legacy-storage.json, legacy-backup.json, README.md
 - [ ] **Step 1: Copy the original page and add config files**
 
 `cp index.html tests/e2e/legacy/index.html`.
+
 - `package.json`: `"type": "module"`, `"private": true`, `"license": "MIT"`, `engines` as in Global Constraints.
 - devDependencies: `vite@^8.4`, `typescript@~6.0.3`, `vitest@^5.1`, `jsdom`, `@playwright/test`, `eslint@^10`, `@eslint/js`, `typescript-eslint`, `globals`, `prettier`.
 - dependencies: `@fontsource-variable/inter`, `@fontsource-variable/literata`.
 
 Config details:
+
 - `vite.config.ts` uses `defineConfig` from `vitest/config`, with `base`, `build.target` and `test: { environment: 'jsdom', include: ['tests/unit/**/*.test.ts'] }`.
 - `eslint.config.js`:
   - uses `defineConfig` from `eslint/config` with `js.configs.recommended` and `tseslint.configs.recommended`
@@ -114,12 +118,17 @@ Config details:
 - [ ] **Step 2: Write the smoke test**
 
 `tests/e2e/smoke.spec.ts`:
+
 ```ts
-test('library opens with an empty paste box', async ({ page }) => {
-  await page.goto('./');
-  await expect(page.getByRole('heading', { name: 'Mist Reader' })).toBeVisible();
-  await expect(page.locator('#paste-size')).toHaveText('Nothing pasted yet');
-  await expect(page.getByRole('button', { name: 'Start reading' })).toBeDisabled();
+test("library opens with an empty paste box", async ({ page }) => {
+  await page.goto("./");
+  await expect(
+    page.getByRole("heading", { name: "Mist Reader" }),
+  ).toBeVisible();
+  await expect(page.locator("#paste-size")).toHaveText("Nothing pasted yet");
+  await expect(
+    page.getByRole("button", { name: "Start reading" }),
+  ).toBeDisabled();
 });
 ```
 
@@ -139,15 +148,18 @@ git add -A && git commit -m "Add toolchain and a Playwright harness for the orig
 ### Task 2: Lock reading behaviour with browser tests
 
 Every test in this task runs against the legacy page and must pass there. Rules for Tasks 2 and 3:
+
 - Tests call `fastLift` (lift 0.2 s), except in `settings.spec.ts` and the quick-sweep test.
 - Test texts use words of 15 or more letters (e.g. `internationalisation`), so one `restOn` clears exactly one word.
 - Tag a test `@library` only if it never opens the reader; its texts come from `seedTexts`. Every other test is `@reader`.
 
 **Files:**
+
 - Create: `tests/e2e/paste.spec.ts`, `tests/e2e/mist.spec.ts`, `tests/e2e/progress.spec.ts`, `tests/e2e/settings.spec.ts`
 - Modify: `tests/e2e/helpers.ts` only if a helper is missing
 
 **Interfaces:**
+
 - Consumes: the `tests/e2e/helpers.ts` exports from Task 1.
 - Produces: the test titles below. Tasks 6 and 7 select subsets with `--grep @library` and `--grep @reader`, so every title carries one of those tags.
 
@@ -195,10 +207,12 @@ git add tests/e2e && git commit -m "Lock reading behaviour with browser tests"
 ### Task 3: Lock library and data behaviour, and capture compatibility fixtures
 
 **Files:**
+
 - Create: `tests/e2e/undo.spec.ts`, `tests/e2e/backup.spec.ts`, `tests/e2e/tabs.spec.ts`, `tests/e2e/storage-failures.spec.ts`, `tests/e2e/capture-fixtures.spec.ts`, `tests/e2e/compat.spec.ts`
 - Create (generated, committed): `tests/fixtures/legacy-storage.json`, `tests/fixtures/legacy-backup.json`, `tests/fixtures/README.md`
 
 **Interfaces:**
+
 - Consumes: the Task 1 helpers.
 - Produces:
   - `tests/fixtures/legacy-storage.json`: `Record<string, string>` of every `mist.*` key.
@@ -219,25 +233,27 @@ git add tests/e2e && git commit -m "Lock reading behaviour with browser tests"
 - [ ] **Step 2: Write `backup.spec.ts`**
 
 All tests are `@library` and use seeded texts, except `restore never lowers progress`, which is `@reader`. Go back to the library before backing up, so the reader's progress is saved first.
-  - `backup downloads the documented file`:
-    - `download.suggestedFilename()` matches `/^mist-reader-backup-\d{4}-\d{2}-\d{2}\.json$/`.
-    - The JSON has `app === 'mist-reader'`, `version === 1`, a string `exportedAt` and `texts.length === 2`.
-    - Each item has `id`, `meta`, `body` and `progress`.
-    - `#keep-msg` reads `Backed up 2 texts. Keep the file somewhere you’ll find it.`
-  - `restore never lowers progress`:
-    - Back up after clearing 1 word, then clear 2 more.
-    - Restore the file. `#keep-msg` reads `Restored: brought 1 up to date.` and `.w.d` in that text is still 3.
-  - `restore adds missing texts`:
-    - Back up, delete the text, then restore.
-    - `#keep-msg` reads `Restored: added 1 text.`
-  - `malformed backups` (Review Focus 3):
-    - A file containing `not json` gives `That file isn’t a Mist Reader backup.`
-    - `{"app":"other","texts":[]}` gives the same message.
-    - A file with 3 items: one valid, one with `meta.tokenizer: 2`, and one with no `body`. It gives `Restored: added 1 text, skipped 2 it couldn’t read.`
+
+- `backup downloads the documented file`:
+  - `download.suggestedFilename()` matches `/^mist-reader-backup-\d{4}-\d{2}-\d{2}\.json$/`.
+  - The JSON has `app === 'mist-reader'`, `version === 1`, a string `exportedAt` and `texts.length === 2`.
+  - Each item has `id`, `meta`, `body` and `progress`.
+  - `#keep-msg` reads `Backed up 2 texts. Keep the file somewhere you’ll find it.`
+- `restore never lowers progress`:
+  - Back up after clearing 1 word, then clear 2 more.
+  - Restore the file. `#keep-msg` reads `Restored: brought 1 up to date.` and `.w.d` in that text is still 3.
+- `restore adds missing texts`:
+  - Back up, delete the text, then restore.
+  - `#keep-msg` reads `Restored: added 1 text.`
+- `malformed backups` (Review Focus 3):
+  - A file containing `not json` gives `That file isn’t a Mist Reader backup.`
+  - `{"app":"other","texts":[]}` gives the same message.
+  - A file with 3 items: one valid, one with `meta.tokenizer: 2`, and one with no `body`. It gives `Restored: added 1 text, skipped 2 it couldn’t read.`
 
 - [ ] **Step 3: Write `tabs.spec.ts` (`@reader`)**
 
 Use two pages in one browser context.
+
 - `progress in one tab shows in the other`: open the same text in A and B. Clear a word in A, then `leaveText` (that flushes). B's matching `.w` gets class `d` within 3 s.
 - `start over in one tab wins`: clear 2 words in A, then `leaveText`. Start over in B. Within 3 s, A shows `.w.d` count 0. After A goes back and re-opens the text, the count is still 0.
 
@@ -253,6 +269,7 @@ Use two pages in one browser context.
 - [ ] **Step 5: Write and run the one-off fixture capture**
 
 `capture-fixtures.spec.ts` runs only when `process.env.CAPTURE_FIXTURES === '1'`, using `test.skip` otherwise. Against the legacy page, it:
+
 1. starts the sample passage, clears its first 3 words and renames it `Fog notes`
 2. starts `"Line one\r\nline two\n\nSecond   paragraph\there"`, clears 1 word, then starts over (so `gen` is 2) and clears 1 word again
 3. sets lift to 0.9, zone to Wide and band to Hide
@@ -265,6 +282,7 @@ Expected: `1 passed`, and both files exist. Write `tests/fixtures/README.md`: "C
 - [ ] **Step 6: Write `compat.spec.ts` (`@library` and `@reader`)**
 
 Seed storage with `page.goto` → `page.evaluate` (set every fixture key) → `page.reload`. Derive the expected values from the fixture, not from literals.
+
 - `legacy texts list with titles and counts` (`@library`): each fixture `text.*` meta title is listed, and its `.t-meta` contains `<wordCount formatted> words`.
 - `legacy progress and settings load` (`@reader`):
   - Opening each text shows a `.w.d` count equal to the number of `z` in its fixture `levels`.
@@ -289,11 +307,13 @@ git add tests && git commit -m "Lock library and data behaviour; capture legacy 
 TDD per module: write the test file, run it and watch it fail, implement by porting the matching original function, then run it and watch it pass. Each test's expected values come from the original code's behaviour.
 
 **Files:**
+
 - Create: `src/core/{constants,types,text,levels,progress,pace,format,summary,zone}.ts`
 - Test: `tests/unit/core/{text,levels,progress,pace,format,summary,zone}.test.ts`
 - Modify: `package.json` (remove `--passWithNoTests`)
 
 **Interfaces:**
+
 - Produces:
   - `constants.ts`:
     - `LV = 35`, `TOKENIZER = 1`, `DEFAULT_WPM = 180`
@@ -331,31 +351,35 @@ TDD per module: write the test file, run it and watch it fail, implement by port
 - [ ] **Step 1: Write `text.test.ts`**
 
 ```ts
-expect(normalize('a\r\nb')).toEqual(['a', 'b']);                 // single newlines split when no blank line exists
-expect(normalize('a\nb\n\nc')).toEqual(['a b', 'c']);             // blank lines win; single newlines join
-expect(normalize('x y')).toEqual(['x y']);
-expect(normalize('  \n\t\n ')).toEqual([]);
+expect(normalize("a\r\nb")).toEqual(["a", "b"]); // single newlines split when no blank line exists
+expect(normalize("a\nb\n\nc")).toEqual(["a b", "c"]); // blank lines win; single newlines join
+expect(normalize("x y")).toEqual(["x y"]);
+expect(normalize("  \n\t\n ")).toEqual([]);
 expect(normalize(null)).toEqual([]);
-expect(normalize('p1\n \t\n\n\np2')).toEqual(['p1', 'p2']);
-expect(countWords(['a b', 'c'])).toBe(3);
-expect(makeTitle([])).toBe('Untitled');
-const t = 'x'.repeat(10) + ' ' + 'y'.repeat(60);
-expect(makeTitle([t])).toBe(t.slice(0, 60) + '…');                                      // last space is at index 10 (not > 20), so cut at 60
-expect(makeTitle(['word '.repeat(20).trim()])).toBe('word '.repeat(12).trim() + '…');     // cut at the last space at or before 60
+expect(normalize("p1\n \t\n\n\np2")).toEqual(["p1", "p2"]);
+expect(countWords(["a b", "c"])).toBe(3);
+expect(makeTitle([])).toBe("Untitled");
+const t = "x".repeat(10) + " " + "y".repeat(60);
+expect(makeTitle([t])).toBe(t.slice(0, 60) + "…"); // last space is at index 10 (not > 20), so cut at 60
+expect(makeTitle(["word ".repeat(20).trim()])).toBe(
+  "word ".repeat(12).trim() + "…",
+); // cut at the last space at or before 60
 expect(newId()).toMatch(/^[0-9a-z]{9,}$/);
 ```
+
 Implementation note: write the NBSP in the regex as ` `.
 
 - [ ] **Step 2: Write `levels.test.ts`**
 
 ```ts
-expect(encodeLevels([0, 0.5, 0.999, 1, 2])).toBe('0hyzz');
-expect(decodeLevels('0hz', 5)).toEqual([0, 17 / 35, 1, 0, 0]);
+expect(encodeLevels([0, 0.5, 0.999, 1, 2])).toBe("0hyzz");
+expect(decodeLevels("0hz", 5)).toEqual([0, 17 / 35, 1, 0, 0]);
 expect(decodeLevels(undefined, 2)).toEqual([0, 0]);
-expect(mergeLevels('0z5', 'a1')).toBe('az5');
-expect(countDone('zz0z')).toBe(3);
-expect(encodeLevels(decodeLevels('z0', 2))).toBe('z0');
+expect(mergeLevels("0z5", "a1")).toBe("az5");
+expect(countDone("zz0z")).toBe(3);
+expect(encodeLevels(decodeLevels("z0", 2))).toBe("z0");
 ```
+
 Don't assert a round trip for every partial level. Floating point can drop one step, and the original does the same; `mergeLevels` on save makes it harmless.
 
 - [ ] **Step 3: Write `progress.test.ts`**
@@ -389,30 +413,33 @@ Don't assert a round trip for every partial level. Floating point can drop one s
 - [ ] **Step 5: Write `summary.test.ts`**
 
 These are exact lines. They use numbers below 1000, so locale digit grouping doesn't matter.
-  - A not-started 450-word text, wpm 180: `450 words · not started · about 3 min`, percent 0.
-  - 100 words, 40 cleared, `updatedAt` today: `100 words · 40% read · under a minute left · last read today`, percent 40.
-  - 1000 words, 1 cleared: the line contains `under 1% read`, percent 0.
-  - Finished: `10 words · finished · last read today`.
-  - `sortTextIds`: newest of `progress.updatedAt || meta.createdAt` first.
-  - `readerStatus(3, 10, 180)` is `3 of 10 words · under a minute left`, and `readerStatus(10, 10, 180)` is `Finished · all 10 words`.
+
+- A not-started 450-word text, wpm 180: `450 words · not started · about 3 min`, percent 0.
+- 100 words, 40 cleared, `updatedAt` today: `100 words · 40% read · under a minute left · last read today`, percent 40.
+- 1000 words, 1 cleared: the line contains `under 1% read`, percent 0.
+- Finished: `10 words · finished · last read today`.
+- `sortTextIds`: newest of `progress.updatedAt || meta.createdAt` first.
+- `readerStatus(3, 10, 180)` is `3 of 10 words · under a minute left`, and `readerStatus(10, 10, 180)` is `Finished · all 10 words`.
 
 - [ ] **Step 6: Write `zone.test.ts`**
 
 Algorithm (from the original `hitTest`):
+
 1. Pick the line whose centre `y + h/2` is nearest `pt.y`.
 2. Return `[]` if that distance is more than `lineHeight/2 + 1`.
 3. Otherwise return the indices `j` with `|y_j − bestY| < 2` and `|x_j + w_j/2 − pt.x| ≤ half`.
 
 Tests:
-  - Two lines of 3 rects each, at `x = 0, 50, 100` with `w = 40` and `h = 30`, one line at `y = 0` and one at `y = 36`. `wordsInZone(r, {x: 60, y: 15}, 50, 36)` is `[0, 1]`, and `{x: 60, y: 51}` gives `[3, 4]`.
-  - `{x: 60, y: 200}` gives `[]`, and an empty `rects` gives `[]`.
-  - `lensRect([])` is `null`. For the rects `{x: 10, …}` and `{x: 60, w: 40, …}` on one line, it returns `{x: 10, y, w: 90, h}`. The caller adds the original padding (−6, −3, +12, +6).
-  - `mistStyle(1)` is `{className: 'w d', color: '', textShadow: ''}`, and `mistStyle(0)` is `{className: 'w', color: '', textShadow: ''}`.
-  - `mistStyle(0.5)`:
-    - `color` is `'color-mix(in srgb, var(--ink) 50%, transparent)'`
-    - `textShadow` is `'0 0 2.50px color-mix(in srgb, var(--mist) 50%, transparent)'`
-    - `className` is `'w'`
-  - Note on that last point: the original left the class untouched for partial levels. After a start-over arrived from another tab, that could leave a stale `d` on a partly-cleared word. Setting `'w'` fixes it; list it as a fixed bug.
+
+- Two lines of 3 rects each, at `x = 0, 50, 100` with `w = 40` and `h = 30`, one line at `y = 0` and one at `y = 36`. `wordsInZone(r, {x: 60, y: 15}, 50, 36)` is `[0, 1]`, and `{x: 60, y: 51}` gives `[3, 4]`.
+- `{x: 60, y: 200}` gives `[]`, and an empty `rects` gives `[]`.
+- `lensRect([])` is `null`. For the rects `{x: 10, …}` and `{x: 60, w: 40, …}` on one line, it returns `{x: 10, y, w: 90, h}`. The caller adds the original padding (−6, −3, +12, +6).
+- `mistStyle(1)` is `{className: 'w d', color: '', textShadow: ''}`, and `mistStyle(0)` is `{className: 'w', color: '', textShadow: ''}`.
+- `mistStyle(0.5)`:
+  - `color` is `'color-mix(in srgb, var(--ink) 50%, transparent)'`
+  - `textShadow` is `'0 0 2.50px color-mix(in srgb, var(--mist) 50%, transparent)'`
+  - `className` is `'w'`
+- Note on that last point: the original left the class untouched for partial levels. After a start-over arrived from another tab, that could leave a stale `d` on a partly-cleared word. Setting `'w'` fixes it; list it as a fixed bug.
 
 - [ ] **Step 7: Run and watch them fail, then implement each module, then run and watch them pass**
 
@@ -434,10 +461,12 @@ git add src/core tests/unit package.json && git commit -m "Extract pure logic in
 ### Task 5: Storage with one contract suite and no wasted re-reads
 
 **Files:**
+
 - Create: `src/storage/{errors,local-store,memory-store,settings}.ts`
 - Test: `tests/unit/storage/store-contract.test.ts`, `tests/unit/storage/local-store.test.ts`, `tests/unit/storage/settings.test.ts`
 
 **Interfaces:**
+
 - Consumes: `types.ts` and `constants.ts` (Task 4).
 - Produces:
   - `errors.ts`:
@@ -448,14 +477,23 @@ git add src/core tests/unit package.json && git commit -m "Extract pure logic in
     interface Store {
       readonly persistent: boolean;
       subscribeLibrary(cb: LibraryListener): () => void;
-      readBody(id: string): Promise<string>;              // rejects StoreError{code:'missing'}
-      readProgress(id: string): Progress | null;          // sync, reads storage directly
-      createText(id: string, meta: TextMeta, body: string, prog: Progress): Promise<void>;
+      readBody(id: string): Promise<string>; // rejects StoreError{code:'missing'}
+      readProgress(id: string): Progress | null; // sync, reads storage directly
+      createText(
+        id: string,
+        meta: TextMeta,
+        body: string,
+        prog: Progress,
+      ): Promise<void>;
       updateMeta(id: string, patch: Partial<TextMeta>): Promise<void>;
       writeProgress(id: string, data: Progress): Promise<void>;
       deleteText(id: string): Promise<void>;
     }
-    type LibraryListener = (texts: ReadonlyMap<string, TextMeta>, progress: ReadonlyMap<string, Progress>, changedId: string | null) => void;
+    type LibraryListener = (
+      texts: ReadonlyMap<string, TextMeta>,
+      progress: ReadonlyMap<string, Progress>,
+      changedId: string | null,
+    ) => void;
     ```
   - Notifications are batched in one microtask. `changedId` is the id if exactly one id changed in that batch, and `null` otherwise. `subscribeLibrary` emits once with everything (`changedId: null`).
   - `createLocalStore(storage?: Storage, win?: Window): Store`, `createMemoryStore(): Store`, `storageWorks(storage?: Storage): boolean`.
@@ -464,13 +502,14 @@ git add src/core tests/unit package.json && git commit -m "Extract pure logic in
 - [ ] **Step 1: Write `store-contract.test.ts`**
 
 A `describe.each([['local', () => createLocalStore(localStorage, window)], ['memory', createMemoryStore]])` suite:
-  - The first `subscribeLibrary` callback gets empty maps and `null`.
-  - After `createText('a', …)`, the callback gets `texts.get('a')`, `progress.get('a')` and `changedId === 'a'`.
-  - `readBody('a')` resolves to the body. `readBody('zz')` rejects `{code: 'missing'}`.
-  - `updateMeta('a', {title: 'T'})` keeps the other meta fields.
-  - `writeProgress` then `readProgress` round-trips.
-  - `deleteText('a')` removes it from both maps and from `readBody`.
-  - Two writes for different ids in one tick produce one callback with `changedId === null`.
+
+- The first `subscribeLibrary` callback gets empty maps and `null`.
+- After `createText('a', …)`, the callback gets `texts.get('a')`, `progress.get('a')` and `changedId === 'a'`.
+- `readBody('a')` resolves to the body. `readBody('zz')` rejects `{code: 'missing'}`.
+- `updateMeta('a', {title: 'T'})` keeps the other meta fields.
+- `writeProgress` then `readProgress` round-trips.
+- `deleteText('a')` removes it from both maps and from `readBody`.
+- Two writes for different ids in one tick produce one callback with `changedId === null`.
 
 - [ ] **Step 2: Write `local-store.test.ts`**
   - Writes the exact keys `mist.v1.text.a`, `mist.v1.body.a` and `mist.v1.prog.a`, as JSON.
@@ -489,6 +528,7 @@ A `describe.each([['local', () => createLocalStore(localStorage, window)], ['mem
 - [ ] **Step 4: Run, watch the tests fail, implement, then run and watch them pass**
 
 Implementation notes:
+
 - `LocalStore` keeps `texts`/`progress` maps in memory. It loads them all once on the first subscribe and updates them in place after each successful write.
 - The `storage` listener re-reads only the named key's `text.`/`prog.` entry; `body.` keys change nothing. A `null` key re-reads everything.
 - Pass the maps themselves as `ReadonlyMap`, not copies.
@@ -509,6 +549,7 @@ git add src/storage tests/unit/storage && git commit -m "Add typed stores with a
 After this task the root `index.html` is the new app. Library features work in the build; the reader comes in Task 7.
 
 **Files:**
+
 - Modify: `index.html`. Keep the original `<body>` markup verbatim with these changes:
   - drop the `<script>` block and the three Google Fonts `<link>`s
   - add `<script type="module" src="/src/main.ts"></script>`
@@ -518,6 +559,7 @@ After this task the root `index.html` is the new app. Library features work in t
 - Test: `tests/unit/ui/library.test.ts`
 
 **Interfaces:**
+
 - Consumes: Tasks 4 and 5.
 - Produces:
   - `dom.ts`: `byId<T extends HTMLElement = HTMLElement>(id: string): T`. It throws `Error('Missing #' + id)` if the element is absent.
@@ -527,23 +569,56 @@ After this task the root `index.html` is the new app. Library features work in t
     - `class UndoBar { constructor(root: HTMLElement, msg: HTMLElement, undo: HTMLButtonElement, close: HTMLButtonElement); show(message: string, onUndo: () => void): void; hide(): void }`
   - `app-state.ts`:
     ```ts
-    interface Word { el: HTMLSpanElement; c: number; p: number }
-    interface Para { el: HTMLParagraphElement; start: number; end: number; geo: Rect[] | null; geoV: number }
-    interface ReaderSession {            // the original `R`, same field names; lh/lhV renamed
-      id: string; meta: TextMeta; words: Word[]; paras: Para[];
-      gen: number; lastWord: number; activeMs: number; cleared: number;
-      dirty: boolean; saveTimer: ReturnType<typeof setTimeout> | 0;
-      inside: boolean; armed: boolean; anchor: {x: number; y: number} | null;
-      cx: number; cy: number; last: number; lastMove: number; raf: number;
-      zone: number[]; lastWritten: string; markerIdx: number; lineHeight: number; lineHeightV: number;
+    interface Word {
+      el: HTMLSpanElement;
+      c: number;
+      p: number;
+    }
+    interface Para {
+      el: HTMLParagraphElement;
+      start: number;
+      end: number;
+      geo: Rect[] | null;
+      geoV: number;
+    }
+    interface ReaderSession {
+      // the original `R`, same field names; lh/lhV renamed
+      id: string;
+      meta: TextMeta;
+      words: Word[];
+      paras: Para[];
+      gen: number;
+      lastWord: number;
+      activeMs: number;
+      cleared: number;
+      dirty: boolean;
+      saveTimer: ReturnType<typeof setTimeout> | 0;
+      inside: boolean;
+      armed: boolean;
+      anchor: { x: number; y: number } | null;
+      cx: number;
+      cy: number;
+      last: number;
+      lastMove: number;
+      raf: number;
+      zone: number[];
+      lastWritten: string;
+      markerIdx: number;
+      lineHeight: number;
+      lineHeightV: number;
     }
     interface AppState {
-      store: Store; texts: ReadonlyMap<string, TextMeta>; progress: ReadonlyMap<string, Progress>;
-      libLoaded: boolean; bodies: BodyCache; unsaved: Map<string, {meta: TextMeta; body: string}>;
-      reader: ReaderSession | null; layoutVersion: number;
-      settings: {lift: number; zone: ZoneKey; band: boolean};
+      store: Store;
+      texts: ReadonlyMap<string, TextMeta>;
+      progress: ReadonlyMap<string, Progress>;
+      libLoaded: boolean;
+      bodies: BodyCache;
+      unsaved: Map<string, { meta: TextMeta; body: string }>;
+      reader: ReaderSession | null;
+      layoutVersion: number;
+      settings: { lift: number; zone: ZoneKey; band: boolean };
     }
-    function currentPace(state: AppState): Pace   // samples = stored progress except the open text, plus the open reader's live counts
+    function currentPace(state: AppState): Pace; // samples = stored progress except the open text, plus the open reader's live counts
     ```
   - `body-cache.ts`: `class BodyCache { constructor(store: Store); get(id: string): Promise<string>; set(id: string, body: string): void }`. It replaces the original's three "cache else store" copies.
   - `library.ts`:
@@ -556,11 +631,12 @@ After this task the root `index.html` is the new app. Library features work in t
 - [ ] **Step 1: Write `tests/unit/ui/library.test.ts` (jsdom)**
 
 Load the `<body>` of `index.html` into `document.body` and use `createMemoryStore`.
-  - `renders items newest first with summary lines`: two seeded texts give two `.item`s, and the `.t-meta` text equals `textSummary(...).line`.
-  - `does not render while hidden`:
-    - Call `hide()`, trigger a store change, and await two microtasks. A `MutationObserver` on `#text-list` records 0 mutations.
-    - Call `show()`. It renders once.
-  - `delete asks first`: click Delete. The item shows `Delete this text?` with Delete and Cancel.
+
+- `renders items newest first with summary lines`: two seeded texts give two `.item`s, and the `.t-meta` text equals `textSummary(...).line`.
+- `does not render while hidden`:
+  - Call `hide()`, trigger a store change, and await two microtasks. A `MutationObserver` on `#text-list` records 0 mutations.
+  - Call `show()`. It renders once.
+- `delete asks first`: click Delete. The item shows `Delete this text?` with Delete and Cancel.
 
 - [ ] **Step 2: Run and watch the test fail, then implement the files above**
 
@@ -578,6 +654,7 @@ Run: `npm run build && PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright
 Expected: all `@library` tests pass.
 
 Add the Review Focus 2 e2e test in `tests/e2e/storage-failures.spec.ts`, `missing body shows a note` (`@library`, runs on both targets):
+
 - Seed a valid text, then remove its `mist.v1.body.<id>` key and reload.
 - Click the text. `#note` reads `This text couldn’t be opened. Its saved copy may have been cleared by the browser.`
 - Run it on the legacy target too: `npm run test:e2e:legacy -- --grep "missing body"`.
@@ -593,11 +670,13 @@ git add -A && git commit -m "Move markup, styles, fonts and the library screen i
 ### Task 7: The reader
 
 **Files:**
+
 - Create: `src/ui/{reader,mist,saving,adjust,start-over,focus}.ts`
 - Modify: `src/main.ts` (wire everything, replace the `open` stub)
 - Test: `tests/unit/ui/saving.test.ts`
 
 **Interfaces:**
+
 - Consumes: Tasks 4–6.
 - Produces:
   - `reader.ts` (uses `Word`, `Para` and `ReaderSession` from Task 6's `app-state.ts`):
@@ -648,10 +727,12 @@ git add -A && git commit -m "Move the reader into focused modules"
 ### Task 8: Production build — inline CSS/JS, preload fonts, enforce budgets
 
 **Files:**
+
 - Create: `build/inline-assets.ts`, `scripts/check-dist.mjs`, `tests/e2e/budget.spec.ts`
 - Modify: `vite.config.ts`, `package.json` (`check:dist` script, inserted into `check` after `build`)
 
 **Interfaces:**
+
 - Produces: `inlineAssets(): Plugin` (Vite plugin).
 
 - [ ] **Step 1: Write `tests/e2e/budget.spec.ts` (app target only; skip when `E2E_TARGET=legacy`)**
@@ -665,6 +746,7 @@ git add -A && git commit -m "Move the reader into focused modules"
 - [ ] **Step 2: Write `scripts/check-dist.mjs`**
 
 It exits non-zero with a message on any failure:
+
 - `dist/` contains `index.html` and `assets/*.woff2`, and nothing else (no `.js` or `.css` files)
 - the gzipped size of `index.html` (`zlib.gzipSync`, level 9) is ≤ 15132 bytes; print the actual size
 - `index.html` contains no `googleapis` or `gstatic`
@@ -705,6 +787,7 @@ git add -A && git commit -m "Inline CSS and JS, preload fonts, and enforce size 
 The spec lists two workflows. This plan uses one `ci.yml` with a `check` job and a `deploy` job that `needs: check`, so a red `main` never deploys. That's a deliberate deviation, called out in the PR.
 
 **Files:**
+
 - Create: `.github/workflows/ci.yml`
 
 - [ ] **Step 1: Write `ci.yml`**
@@ -736,6 +819,7 @@ Expected: exit 0.
 ```bash
 git add .github && git commit -m "Add CI and GitHub Pages deploy" && git push
 ```
+
 Run: `gh run list --repo moustique-cat/mist-reader --branch restructure-project --limit 1` (REST). If the API is unreachable from the sandbox, say so in the final report instead of claiming CI passed.
 
 ---
@@ -743,6 +827,7 @@ Run: `gh run list --repo moustique-cat/mist-reader --branch restructure-project 
 ### Task 10: Remove scaffolding and rewrite the README
 
 **Files:**
+
 - Delete: `tests/e2e/legacy/`, `tests/e2e/capture-fixtures.spec.ts`
 - Modify: `playwright.config.ts` (drop `E2E_TARGET`; always serve `dist` on 4173), `package.json` (drop `test:e2e:legacy`), `.prettierignore`, `eslint.config.js`, `budget.spec.ts` (drop the legacy skip), `tests/fixtures/README.md` (point to the commit, not the deleted spec)
 - Modify: `README.md`
@@ -755,6 +840,7 @@ Expected: exit 0. `grep -rn "legacy\|E2E_TARGET" --exclude-dir=node_modules --ex
 - [ ] **Step 2: Rewrite `README.md`**
 
 Follow the spec's README outline, in its order:
+
 1. What Mist Reader is, and a link to `https://moustique-cat.github.io/mist-reader/`.
 2. How to use it: the original bullets, kept.
 3. Where your texts are kept, and backups: the original text, without the Google Fonts sentence.
@@ -778,6 +864,7 @@ git add -A && git commit -m "Remove migration scaffolding and rewrite the README
 - [ ] **Step 4: Hand off**
 
 Use superpowers:finishing-a-development-branch. The PR description (if a PR is chosen) must include:
+
 - the owner's one-time step: switch Settings → Pages → Source to "GitHub Actions" **before** merging
 - the single-workflow deviation
 - the known font-swap trade-off on return visits

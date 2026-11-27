@@ -75,7 +75,7 @@ backup files. Tests must pin them.
   `normalize()` must produce byte-identical output for every input. Any change
   to it requires a tokenizer bump and a migration, which is out of scope.
 - **Backup file**: `{app: 'mist-reader', version: 1, exportedAt, texts: [{id,
-  meta, body, progress}]}`, file name `mist-reader-backup-YYYY-MM-DD.json`.
+meta, body, progress}]}`, file name `mist-reader-backup-YYYY-MM-DD.json`.
   Restore skips items with a different tokenizer, adds unknown ids, and merges
   progress for known ids using the rules above.
 - **Cross-tab behaviour**: another tab's saves (the `storage` event) update
