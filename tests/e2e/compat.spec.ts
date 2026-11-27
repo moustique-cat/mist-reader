@@ -1,0 +1,77 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { expect, test } from "./helpers";
+import type { Page } from "@playwright/test";
+
+const FIXTURES = resolve(process.cwd(), "tests/fixtures");
+const storage: Record<string, string> = JSON.parse(
+  readFileSync(resolve(FIXTURES, "legacy-storage.json"), "utf8"),
+);
+const backup = readFileSync(resolve(FIXTURES, "legacy-backup.json"), "utf8");
+
+const ids = Object.keys(storage)
+  .filter((k) => k.startsWith("mist.v1.text."))
+  .map((k) => k.slice("mist.v1.text.".length));
+
+const metaOf = (id: string) => JSON.parse(storage[`mist.v1.text.${id}`]);
+const progOf = (id: string) => JSON.parse(storage[`mist.v1.prog.${id}`]);
+
+async function loadFixture(page: Page): Promise<void> {
+  await page.goto("./");
+  await page.evaluate((data) => {
+    for (const [k, v] of Object.entries(data)) localStorage.setItem(k, v);
+  }, storage);
+  await page.reload();
+}
+
+test("legacy texts list with titles and counts @library", async ({ page }) => {
+  expect(ids).toHaveLength(2);
+  await loadFixture(page);
+  await expect(page.locator("#text-list li")).toHaveCount(ids.length);
+  for (const id of ids) {
+    const meta = metaOf(id);
+    const item = page.locator("#text-list li", { hasText: meta.title });
+    await expect(item.locator(".t-title")).toHaveText(meta.title);
+    await expect(item.locator(".t-meta")).toContainText(
+      `${meta.wordCount.toLocaleString("en-US")} words`,
+    );
+  }
+});
+
+test("legacy progress and settings load @reader", async ({ page }) => {
+  await loadFixture(page);
+  for (const id of ids) {
+    const expected = [...progOf(id).levels].filter((c) => c === "z").length;
+    expect(expected).toBeGreaterThan(0);
+    await page
+      .locator("#text-list li", { hasText: metaOf(id).title })
+      .locator(".open")
+      .click();
+    await expect(page.locator(".w.d")).toHaveCount(expected);
+    await page.getByRole("button", { name: "← Your texts" }).click();
+  }
+  await page.locator("#text-list .open").first().click();
+  await page.getByRole("button", { name: "Adjust" }).click();
+  await expect(page.locator("#lift-v")).toHaveText("0.9 s");
+  await expect(page.locator("#zone-wide")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator("#band-off")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("legacy backup restores into an empty app @library", async ({ page }) => {
+  await page.goto("./");
+  await page.locator("#restore-input").setInputFiles({
+    name: "legacy-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(backup),
+  });
+  await expect(page.locator("#keep-msg")).toHaveText(
+    `Restored: added ${ids.length} texts.`,
+  );
+  await expect(page.locator("#text-list li")).toHaveCount(ids.length);
+});

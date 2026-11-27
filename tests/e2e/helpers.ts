@@ -115,3 +115,10 @@ export async function seedTexts(
   }, records);
   await page.reload();
 }
+
+const LONG_WORD = "internationalisation";
+
+/** n copies of a 20-letter word, so one `restOn` clears exactly one word. */
+export function longWords(n: number): string {
+  return Array(n).fill(LONG_WORD).join(" ");
+}
