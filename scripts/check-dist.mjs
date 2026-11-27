@@ -53,6 +53,13 @@ for (const re of [
 ]) {
   if (!preloads.some((p) => re.test(p))) fail(`no font preload matching ${re}`);
 }
+// Ahead of the inline CSS and JS, so the font fetch starts first.
+const firstInline = Math.min(
+  ...["<style", "<script"].map((t) => html.indexOf(t)).filter((i) => i >= 0),
+);
+if (preloads.some((p) => html.indexOf(p) > firstInline)) {
+  fail("font preloads must come before the inline <style> and <script>");
+}
 
 if (errors.length) {
   for (const e of errors) console.error(`check-dist: ${e}`);

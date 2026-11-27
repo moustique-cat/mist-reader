@@ -71,7 +71,11 @@ export function inlineAssets(): Plugin {
         );
         return {
           html: out,
-          tags: preloads.map((t) => ({ ...t, injectTo: "head" as const })),
+          // First in <head>: the font fetch starts before the inline CSS and JS are parsed.
+          tags: preloads.map((t) => ({
+            ...t,
+            injectTo: "head-prepend" as const,
+          })),
         };
       },
     },
