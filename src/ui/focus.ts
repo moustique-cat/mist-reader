@@ -1,6 +1,6 @@
 import type { AppState } from "./app-state";
 import { byId } from "./dom";
-import { placeMarker, type ReaderUi } from "./reader";
+import { placeMarker, type ReaderUi } from "./reader-view";
 
 export function exitFocus(): void {
   document.body.classList.remove("focus");

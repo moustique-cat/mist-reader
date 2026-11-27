@@ -1,58 +1,15 @@
 import { decodeLevels } from "../core/levels";
-import { readerStatus } from "../core/summary";
 import type { Progress, TextMeta } from "../core/types";
-import { mistStyle } from "../core/zone";
-import {
-  currentPace,
-  type AppState,
-  type ReaderSession,
-  type Word,
-} from "./app-state";
+import type { AppState, ReaderSession } from "./app-state";
 import { byId } from "./dom";
 import { exitFocus } from "./focus";
 import type { Library } from "./library";
-import { errorText, showNote, UndoBar } from "./notes";
+import { errorText, showNote } from "./notes";
+import { paint, placeMarker, updateStatus, type ReaderUi } from "./reader-view";
 import { flush } from "./saving";
 import { closeReset } from "./start-over";
 
-/** The reader's elements, looked up once. */
-export interface ReaderUi {
-  /** `#reader`, the whole screen. */
-  root: HTMLElement;
-  box: HTMLElement;
-  paras: HTMLElement;
-  lens: HTMLElement;
-  marker: HTMLElement;
-  status: HTMLElement;
-  bar: HTMLElement;
-  title: HTMLInputElement;
-  /** `#r-note`. */
-  note: HTMLElement;
-  /** The library's `#note`, repeated in the reader when nothing can be saved. */
-  libraryNote: HTMLElement;
-  undo: UndoBar;
-}
-
-export function createReaderUi(): ReaderUi {
-  return {
-    root: byId("reader"),
-    box: byId("mist-box"),
-    paras: byId("paras"),
-    lens: byId("lens"),
-    marker: byId("marker"),
-    status: byId("r-status"),
-    bar: byId("r-bar"),
-    title: byId<HTMLInputElement>("title-input"),
-    note: byId("r-note"),
-    libraryNote: byId("note"),
-    undo: new UndoBar(
-      byId("r-undo"),
-      byId("r-undo-msg"),
-      byId<HTMLButtonElement>("r-undo-btn"),
-      byId<HTMLButtonElement>("r-undo-close"),
-    ),
-  };
-}
+export { createReaderUi, type ReaderUi } from "./reader-view";
 
 /**
  * Shows the text in the reader. The caller hides the library first, which
@@ -188,54 +145,6 @@ export function backToLibrary(
   library.show();
   showNote(ui.note, "");
   window.scrollTo(0, 0);
-}
-
-export function paint(w: Word): void {
-  const m = mistStyle(w.c);
-  w.el.className = m.className;
-  w.el.style.color = m.color;
-  w.el.style.textShadow = m.textShadow;
-}
-
-export function updateStatus(state: AppState, ui: ReaderUi): void {
-  const r = state.reader;
-  if (!r) return;
-  const total = r.words.length;
-  const done = r.cleared;
-  ui.status.textContent = readerStatus(done, total, currentPace(state).wpm);
-  ui.bar.style.width = (total ? (100 * done) / total : 0) + "%";
-}
-
-/** Puts "You stopped here" over the first word not yet cleared after the last one cleared. */
-export function placeMarker(state: AppState, ui: ReaderUi): void {
-  ui.marker.hidden = true;
-  const r = state.reader;
-  if (!r || r.lastWord < 0) {
-    if (r) r.markerIdx = -1;
-    return;
-  }
-  let idx = -1;
-  for (let i = r.lastWord + 1; i < r.words.length; i++) {
-    if (r.words[i].c < 1) {
-      idx = i;
-      break;
-    }
-  }
-  r.markerIdx = idx;
-  if (idx < 0) return;
-  const e = r.words[idx].el;
-  ui.marker.style.transform =
-    "translate(" + e.offsetLeft + "px," + (e.offsetTop - 15) + "px)";
-  ui.marker.hidden = false;
-}
-
-/** Hides the marker once its word has cleared. */
-export function checkMarker(state: AppState, ui: ReaderUi): void {
-  const r = state.reader;
-  if (r && r.markerIdx >= 0 && r.words[r.markerIdx].c >= 1) {
-    r.markerIdx = -1;
-    ui.marker.hidden = true;
-  }
 }
 
 /** The back button and the title field. */

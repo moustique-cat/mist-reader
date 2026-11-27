@@ -3,9 +3,14 @@ import { encodeLevels } from "../core/levels";
 import { progressToSave, remoteUpdate } from "../core/progress";
 import type { Progress } from "../core/types";
 import type { AppState, ReaderSession } from "./app-state";
-import { updateLens } from "./mist";
 import { errorText, SAVE_NOTE, showNote } from "./notes";
-import { checkMarker, paint, updateStatus, type ReaderUi } from "./reader";
+import {
+  checkMarker,
+  paint,
+  updateLens,
+  updateStatus,
+  type ReaderUi,
+} from "./reader-view";
 
 /** Notes unsaved progress; it goes out within SAVE_EVERY_MS. */
 export function markDirty(

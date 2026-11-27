@@ -1,7 +1,12 @@
 import type { AppState } from "./app-state";
 import { byId } from "./dom";
-import { updateLens } from "./mist";
-import { paint, placeMarker, updateStatus, type ReaderUi } from "./reader";
+import {
+  paint,
+  placeMarker,
+  updateLens,
+  updateStatus,
+  type ReaderUi,
+} from "./reader-view";
 import { flush } from "./saving";
 
 /** Puts the Start over row back to its question. */

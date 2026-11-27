@@ -3,103 +3,18 @@ import {
   ARM_DISTANCE_PX,
   MAX_ACTIVE_STEP_S,
   MAX_FRAME_S,
-  ZONES,
 } from "../core/constants";
-import type { Rect } from "../core/types";
-import { lensRect, wordsInZone } from "../core/zone";
-import type { AppState, Para, ReaderSession } from "./app-state";
+import type { AppState, ReaderSession } from "./app-state";
 import {
   checkMarker,
+  hitTest,
   paint,
   placeMarker,
+  updateLens,
   updateStatus,
   type ReaderUi,
-} from "./reader";
+} from "./reader-view";
 import { flush, markDirty } from "./saving";
-
-/** The paragraph's word boxes, measured again only when the layout may have moved. */
-function geo(state: AppState, r: ReaderSession, para: Para): Rect[] {
-  if (para.geo && para.geoV === state.layoutVersion) return para.geo;
-  const g = new Array<Rect>(para.end - para.start);
-  for (let i = para.start; i < para.end; i++) {
-    const e = r.words[i].el;
-    g[i - para.start] = {
-      x: e.offsetLeft,
-      y: e.offsetTop,
-      w: e.offsetWidth,
-      h: e.offsetHeight,
-    };
-  }
-  para.geo = g;
-  para.geoV = state.layoutVersion;
-  if (!r.lineHeight || r.lineHeightV !== state.layoutVersion) {
-    r.lineHeight = parseFloat(getComputedStyle(para.el).lineHeight) || 36;
-    r.lineHeightV = state.layoutVersion;
-  }
-  return g;
-}
-
-/** The pointer in the coordinates of the words' offsets. */
-function boxPoint(r: ReaderSession, ui: ReaderUi): { x: number; y: number } {
-  const b = ui.box.getBoundingClientRect();
-  return {
-    x: r.cx - b.left - ui.box.clientLeft,
-    y: r.cy - b.top - ui.box.clientTop,
-  };
-}
-
-/** Finds the words under the pointer and moves the band over them. */
-export function hitTest(state: AppState, ui: ReaderUi): void {
-  const r = state.reader;
-  if (!r) return;
-  r.zone = [];
-  if (!r.inside) {
-    updateLens(state, ui);
-    return;
-  }
-  const el = document.elementFromPoint(r.cx, r.cy);
-  const pEl = el ? el.closest("#paras > p") : null;
-  if (!pEl) {
-    updateLens(state, ui);
-    return;
-  }
-  const para = r.paras[Number(pEl.getAttribute("data-p"))];
-  if (!para) {
-    updateLens(state, ui);
-    return;
-  }
-  const g = geo(state, r, para);
-  const half = ZONES[state.settings.zone];
-  r.zone = wordsInZone(g, boxPoint(r, ui), half, r.lineHeight).map(
-    (j) => para.start + j,
-  );
-  updateLens(state, ui);
-}
-
-/** The clearing band: a tint over the zone's words that are not yet clear. */
-export function updateLens(state: AppState, ui: ReaderUi): void {
-  const r = state.reader;
-  const rects: Rect[] = [];
-  if (r && state.settings.band) {
-    for (const i of r.zone) {
-      const w = r.words[i];
-      if (w.c >= 1) continue;
-      const para = r.paras[w.p];
-      const g = para.geo?.[i - para.start];
-      if (g) rects.push(g);
-    }
-  }
-  const box = lensRect(rects);
-  if (!box) {
-    ui.lens.classList.remove("on");
-    return;
-  }
-  ui.lens.style.transform =
-    "translate(" + (box.x - 6) + "px," + (box.y - 3) + "px)";
-  ui.lens.style.width = box.w + 12 + "px";
-  ui.lens.style.height = box.h + 6 + "px";
-  ui.lens.classList.add("on");
-}
 
 /**
  * The mist reacts only after the pointer really moves: the reader opens under

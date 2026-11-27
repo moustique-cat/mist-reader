@@ -3,8 +3,7 @@ import type { ZoneKey } from "../core/types";
 import { saveSetting } from "../storage";
 import type { AppState } from "./app-state";
 import { byId } from "./dom";
-import { hitTest, updateLens } from "./mist";
-import { placeMarker, type ReaderUi } from "./reader";
+import { hitTest, placeMarker, updateLens, type ReaderUi } from "./reader-view";
 
 /** The Adjust panel: lift time, clearing width and the clearing band. */
 export function wireAdjust(state: AppState, ui: ReaderUi): void {
