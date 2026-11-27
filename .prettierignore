@@ -1,5 +1,4 @@
 dist
-tests/e2e/legacy
 package-lock.json
 playwright-report
 test-results

@@ -1,10 +1,5 @@
 import { expect, longWords, restOn, seedTexts, test } from "./helpers";
 
-test.skip(
-  process.env.E2E_TARGET === "legacy",
-  "budgets apply to the app build",
-);
-
 test("no third-party requests", async ({ page, thirdPartyRequests }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Try a sample passage" }).click();
