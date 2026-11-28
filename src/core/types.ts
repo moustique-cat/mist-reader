@@ -1,4 +1,4 @@
-import type { ZONES } from "./constants";
+import type { MISTS, ZONES } from "./constants";
 
 export interface TextMeta {
   title: string;
@@ -33,6 +33,8 @@ export interface BackupFile {
 }
 
 export type ZoneKey = keyof typeof ZONES;
+
+export type MistKey = (typeof MISTS)[number];
 
 export interface Rect {
   x: number;

@@ -5,6 +5,8 @@ export const TOKENIZER = 1;
 export const DEFAULT_WPM = 180;
 /** Half-width in px either side of the cursor. */
 export const ZONES = { narrow: 50, medium: 80, wide: 120 } as const;
+/** How thickly the mist covers words not yet cleared. The looks are in reader.css. */
+export const MISTS = ["light", "medium", "heavy"] as const;
 
 export const SAVE_EVERY_MS = 1000;
 export const SAVE_RETRY_MS = 10000;

@@ -138,9 +138,22 @@
 #mist-box p {
   margin: 0 0 1.15rem;
 }
+/* The mist over words not yet cleared, set by data-mist. Light is the
+   original look and keeps the theme's own --mist. */
+#mist-box {
+  --mist-blur: 5px;
+}
+#mist-box[data-mist="medium"] {
+  --mist-blur: 8px;
+  --mist: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+#mist-box[data-mist="heavy"] {
+  --mist-blur: 11px;
+  --mist: var(--ink);
+}
 .w {
   color: transparent;
-  text-shadow: 0 0 5px var(--mist);
+  text-shadow: 0 0 var(--mist-blur) var(--mist);
 }
 .w.d {
   color: var(--ink);

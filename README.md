@@ -9,8 +9,8 @@ Paste a text you need to read. Every word starts blurred, and a word clears only
 ## How to use it
 
 - **Paste and start.** You see the word count and a rough reading time before you begin.
-- **Read.** Rest the cursor on the words. A tinted band shows which words are clearing.
-- **Adjust.** Lift time (how long a word takes to clear), clearing width, and the clearing band on or off.
+- **Read.** Rest the cursor on the words.
+- **Adjust.** Mist (light, medium or heavy: how hard the words are to make out), lift time (how long a word takes to clear), clearing width, and the clearing band, a tint over the words that are clearing (off at first).
 - **Focus.** Goes full screen and hides everything but the text and your progress.
 - **Come back.** Your texts are listed with how far you've got. Opening one takes you to where you stopped.
 - **Start over** and **Delete** both ask first and can be undone.

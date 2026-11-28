@@ -87,7 +87,7 @@ test("legacy progress and settings load @reader", async ({ page }) => {
 
   const lift = storage["mist.set.lift"] ?? "0.6";
   const zone = storage["mist.set.zone"] ?? "medium";
-  const band = storage["mist.set.band"] ?? "on";
+  const band = storage["mist.set.band"] ?? "off";
   await page.locator("#text-list .open").first().click();
   await page.getByRole("button", { name: "Adjust" }).click();
   await expect(page.locator("#lift-v")).toHaveText(
@@ -98,7 +98,7 @@ test("legacy progress and settings load @reader", async ({ page }) => {
     "true",
   );
   await expect(
-    page.locator(band === "off" ? "#band-off" : "#band-on"),
+    page.locator(band === "on" ? "#band-on" : "#band-off"),
   ).toHaveAttribute("aria-pressed", "true");
 });
 

@@ -46,7 +46,12 @@ let list: HTMLElement;
 beforeEach(async () => {
   document.body.innerHTML = bodyMarkup;
   store = createMemoryStore();
-  state = createAppState(store, { lift: 0.6, zone: "medium", band: true });
+  state = createAppState(store, {
+    lift: 0.6,
+    zone: "medium",
+    band: true,
+    mist: "medium",
+  });
   library = createLibrary(state, () => {
     throw new Error("the reader is not part of this test");
   });

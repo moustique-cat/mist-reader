@@ -45,7 +45,8 @@ describe("mistStyle", () => {
     expect(mistStyle(0.5)).toEqual({
       className: "w",
       color: "color-mix(in srgb, var(--ink) 50%, transparent)",
-      textShadow: "0 0 2.50px color-mix(in srgb, var(--mist) 50%, transparent)",
+      textShadow:
+        "0 0 calc(var(--mist-blur) * 0.50) color-mix(in srgb, var(--mist) 50%, transparent)",
     });
   });
 });

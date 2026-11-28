@@ -56,6 +56,6 @@ export function mistStyle(c: number): {
   return {
     className: "w",
     color: `color-mix(in srgb, var(--ink) ${Math.round(c * 100)}%, transparent)`,
-    textShadow: `0 0 ${((1 - c) * 5).toFixed(2)}px color-mix(in srgb, var(--mist) ${Math.round((1 - c) * 100)}%, transparent)`,
+    textShadow: `0 0 calc(var(--mist-blur) * ${(1 - c).toFixed(2)}) color-mix(in srgb, var(--mist) ${Math.round((1 - c) * 100)}%, transparent)`,
   };
 }

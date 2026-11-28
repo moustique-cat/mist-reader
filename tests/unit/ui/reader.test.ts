@@ -39,7 +39,12 @@ beforeEach(async () => {
   vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 0);
   document.body.innerHTML = bodyMarkup;
   store = createLocalStore(localStorage, window);
-  state = createAppState(store, { lift: 0.6, zone: "medium", band: true });
+  state = createAppState(store, {
+    lift: 0.6,
+    zone: "medium",
+    band: true,
+    mist: "medium",
+  });
   // The same wiring as main.ts: state.texts is the store's own cache.
   store.subscribeLibrary((texts, progress) => {
     state.texts = texts;

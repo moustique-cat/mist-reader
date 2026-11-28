@@ -1,11 +1,11 @@
-import { ZONES } from "../core/constants";
+import { MISTS, ZONES } from "../core/constants";
 import type { ZoneKey } from "../core/types";
 import { saveSetting } from "../storage";
 import type { AppState } from "./app-state";
 import { byId } from "./dom";
 import { hitTest, placeMarker, updateLens, type ReaderUi } from "./reader-view";
 
-/** The Adjust panel: lift time, clearing width and the clearing band. */
+/** The Adjust panel: mist, lift time, clearing width and the clearing band. */
 export function wireAdjust(state: AppState, ui: ReaderUi): void {
   const s = state.settings;
   const lift = byId<HTMLInputElement>("lift");
@@ -13,6 +13,8 @@ export function wireAdjust(state: AppState, ui: ReaderUi): void {
   const zones = Object.keys(ZONES) as ZoneKey[];
   const bandOn = byId("band-on");
   const bandOff = byId("band-off");
+
+  ui.box.dataset.mist = s.mist;
 
   lift.value = String(s.lift);
   liftV.textContent = s.lift.toFixed(1) + " s";
@@ -23,6 +25,11 @@ export function wireAdjust(state: AppState, ui: ReaderUi): void {
   });
 
   const paintSeg = (): void => {
+    for (const m of MISTS)
+      byId("mist-" + m).setAttribute(
+        "aria-pressed",
+        m === s.mist ? "true" : "false",
+      );
     for (const z of zones)
       byId("zone-" + z).setAttribute(
         "aria-pressed",
@@ -31,6 +38,13 @@ export function wireAdjust(state: AppState, ui: ReaderUi): void {
     bandOn.setAttribute("aria-pressed", s.band ? "true" : "false");
     bandOff.setAttribute("aria-pressed", s.band ? "false" : "true");
   };
+  for (const m of MISTS)
+    byId("mist-" + m).addEventListener("click", () => {
+      s.mist = m;
+      saveSetting("mist", m);
+      ui.box.dataset.mist = m;
+      paintSeg();
+    });
   for (const z of zones)
     byId("zone-" + z).addEventListener("click", () => {
       s.zone = z;
