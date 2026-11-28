@@ -56,6 +56,27 @@ export async function holdOn(
   await page.mouse.up();
 }
 
+/** Move next to the word, then onto it (this arms hover clearing), then wait. */
+export async function restOn(
+  page: Page,
+  word: Locator,
+  ms: number,
+): Promise<void> {
+  const box = await word.boundingBox();
+  if (!box) throw new Error("word is not visible");
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x - 5, y);
+  await page.mouse.move(x, y);
+  await page.waitForTimeout(ms);
+}
+
+/** Switch to clearing by hovering, as the Adjust panel's setting would. */
+export async function clearByHover(page: Page): Promise<void> {
+  await page.evaluate(() => localStorage.setItem("mist.set.clear", "hover"));
+  await page.reload();
+}
+
 export async function fastLift(page: Page): Promise<void> {
   await page.evaluate(() => localStorage.setItem("mist.set.lift", "0.2"));
   await page.reload();

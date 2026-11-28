@@ -60,6 +60,7 @@ beforeEach(() => {
     zone: "medium",
     band: true,
     mist: "medium",
+    clear: "hold",
   });
   ui = createReaderUi();
 });

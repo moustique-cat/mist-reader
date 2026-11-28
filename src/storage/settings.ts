@@ -1,11 +1,12 @@
-import { MISTS, SETTINGS_PREFIX, ZONES } from "../core/constants";
-import type { MistKey, ZoneKey } from "../core/types";
+import { CLEARS, MISTS, SETTINGS_PREFIX, ZONES } from "../core/constants";
+import type { ClearKey, MistKey, ZoneKey } from "../core/types";
 
 export interface Settings {
   lift: number;
   zone: ZoneKey;
   band: boolean;
   mist: MistKey;
+  clear: ClearKey;
 }
 
 function read(
@@ -29,12 +30,22 @@ export function loadSettings(storage?: Storage): Settings {
   const mist: MistKey = (MISTS as readonly string[]).includes(m)
     ? (m as MistKey)
     : "medium";
-  return { lift, zone, band: read(storage, "band", "off") === "on", mist };
+  const c = read(storage, "clear", "hold");
+  const clear: ClearKey = (CLEARS as readonly string[]).includes(c)
+    ? (c as ClearKey)
+    : "hold";
+  return {
+    lift,
+    zone,
+    band: read(storage, "band", "off") === "on",
+    mist,
+    clear,
+  };
 }
 
 /** Settings are a convenience: a failed write is ignored. */
 export function saveSetting(
-  key: "lift" | "zone" | "band" | "mist",
+  key: "lift" | "zone" | "band" | "mist" | "clear",
   value: string,
   storage?: Storage,
 ): void {

@@ -33,8 +33,11 @@ export interface ReaderSession {
   cleared: number;
   dirty: boolean;
   saveTimer: ReturnType<typeof setTimeout> | 0;
-  /** True while a button held down on the text is clearing it. */
+  /** True while the pointer is clearing the text: held down on it, or over it. */
   pressing: boolean;
+  /** Hover clearing waits for the pointer to move from `anchor` before it starts. */
+  armed: boolean;
+  anchor: { x: number; y: number } | null;
   cx: number;
   cy: number;
   last: number;
