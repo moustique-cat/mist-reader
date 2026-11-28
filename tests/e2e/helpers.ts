@@ -122,3 +122,24 @@ const LONG_WORD = "internationalisation";
 export function longWords(n: number): string {
   return Array(n).fill(LONG_WORD).join(" ");
 }
+
+/** Press the throttle's grip and drag it to `fraction` of its travel, button held. */
+export async function holdThrottle(
+  page: Page,
+  fraction: number,
+): Promise<void> {
+  const grip = await page.locator("#throttle-grip").boundingBox();
+  const track = await page.locator("#throttle-track").boundingBox();
+  if (!grip || !track) throw new Error("the throttle is not visible");
+  const y = grip.y + grip.height / 2;
+  const x0 = grip.x + grip.width / 2;
+  await page.mouse.move(x0, y);
+  await page.mouse.down();
+  await page.mouse.move(x0 + fraction * (track.width - grip.width), y, {
+    steps: 5,
+  });
+}
+
+export async function releaseThrottle(page: Page): Promise<void> {
+  await page.mouse.up();
+}

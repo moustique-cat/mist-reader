@@ -45,6 +45,9 @@ export interface ReaderSession {
   lastWritten: string;
   lineHeight: number;
   lineHeightV: number;
+  /** The throttle's position, 0 (rest) to 1, and the front it clears from. */
+  throttle: number;
+  front: number;
 }
 
 /** Everything the screens share, passed explicitly instead of kept in globals. */

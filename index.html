@@ -184,6 +184,22 @@
         <div id="paras"></div>
       </article>
       <p id="r-end" class="wrap muted">End of text</p>
+      <div id="throttle" class="throttle">
+        <div id="throttle-track" class="throttle-track">
+          <span class="throttle-cue" aria-hidden="true">slow</span>
+          <span class="throttle-cue" aria-hidden="true">fast</span>
+          <div
+            id="throttle-grip"
+            role="slider"
+            tabindex="0"
+            aria-label="Clearing speed"
+            aria-valuemin="0"
+            aria-valuemax="600"
+            aria-valuenow="0"
+            aria-valuetext="Stopped"
+          ></div>
+        </div>
+      </div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

@@ -49,6 +49,8 @@ export function openReader(
     lastWritten: prog.levels || "",
     lineHeight: 0,
     lineHeightV: -1,
+    throttle: 0,
+    front: 0,
   };
   state.reader = r;
   ui.paras.textContent = "";
