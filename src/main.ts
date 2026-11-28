@@ -18,6 +18,7 @@ import { wireMist } from "./ui/mist";
 import { createReaderUi, openReader, wireReader } from "./ui/reader";
 import { onRemote } from "./ui/saving";
 import { wireStartOver } from "./ui/start-over";
+import { wireThrottle } from "./ui/throttle";
 
 const BLOCKED_NOTE =
   "This browser isn’t letting the page save anything, so texts and progress will be lost when you close it. A private window or blocked site data can cause this.";
@@ -48,6 +49,7 @@ function init(): void {
   wireAdjust(state, ui);
   wireStartOver(state, ui);
   wireFocus(state);
+  wireThrottle(state, ui);
 
   let note = persistent ? "" : BLOCKED_NOTE;
   if (touchOnly()) note = (note ? note + " " : "") + TOUCH_NOTE;

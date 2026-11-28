@@ -30,6 +30,9 @@ export interface ReaderUi {
   /** The library's `#note`, repeated in the reader when nothing can be saved. */
   libraryNote: HTMLElement;
   undo: UndoBar;
+  /** `#throttle`, the bar, and the grip that is dragged along it. */
+  throttle: HTMLElement;
+  grip: HTMLElement;
 }
 
 export function createReaderUi(): ReaderUi {
@@ -49,6 +52,8 @@ export function createReaderUi(): ReaderUi {
       byId<HTMLButtonElement>("r-undo-btn"),
       byId<HTMLButtonElement>("r-undo-close"),
     ),
+    throttle: byId("throttle"),
+    grip: byId("throttle-grip"),
   };
 }
 
