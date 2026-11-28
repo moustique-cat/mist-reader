@@ -2,14 +2,14 @@
 
 Mist reader to help with ADHD.
 
-Paste a text you need to read. Every word starts blurred, and a word clears only while your cursor rests on it. A quick sweep clears nothing. Or hold the throttle at the bottom, and the mist rolls back through the text at the pace you set. What you've cleared stays clear, and your place in each text is kept for next time. There is no account and no server.
+Paste a text you need to read. Every word starts blurred, and a word clears only while you hold the mouse button down on it. Moving the cursor over the text does nothing, and a quick click or sweep clears nothing. Or hold the throttle at the bottom, and the mist rolls back through the text at the pace you set. What you've cleared stays clear, and your place in each text is kept for next time. There is no account and no server.
 
 **Use it:** https://moustique-cat.github.io/mist-reader/
 
 ## How to use it
 
 - **Paste and start.** You see the word count and a rough reading time before you begin.
-- **Read.** Rest the cursor on the words.
+- **Read.** Press and hold on the text, and move along the words as you read them. Let go and the mist stays where it is.
 - **Or hold the throttle.** Drag the grip on the bar at the bottom to the right and the mist clears forward through the text, faster the further you pull. Let go and it stops. Holding the right arrow key does the same.
 - **Adjust.** Mist (light, medium or heavy: how hard the words are to make out), lift time (how long a word takes to clear), clearing width, and the clearing band, a tint over the words that are clearing (off at first).
 - **Focus.** Goes full screen and hides everything but the text and your progress.
@@ -24,7 +24,7 @@ Browser storage can be wiped: by clearing site data, in a private window, and Sa
 
 ## Browser support
 
-Chrome and Edge 111+, Safari 16.2+, Firefox 113+. Resting on words needs a mouse or trackpad; on a touch screen, use the throttle.
+Chrome and Edge 111+, Safari 16.2+, Firefox 113+. Pressing on words needs a mouse or trackpad; on a touch screen, use the throttle.
 
 ## Working on the code
 

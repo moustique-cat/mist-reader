@@ -3,7 +3,7 @@ import {
   fastLift,
   longWords,
   readStorage,
-  restOn,
+  holdOn,
   seedTexts,
   startReading,
   test,
@@ -17,8 +17,8 @@ test("start over and undo @reader", async ({ page }) => {
   await fastLift(page);
   await startReading(page, longWords(10));
   const all = page.locator("#paras .w");
-  await restOn(page, all.nth(0), 500);
-  await restOn(page, all.nth(1), 500);
+  await holdOn(page, all.nth(0), 500);
+  await holdOn(page, all.nth(1), 500);
   await expect(page.locator(".w.d")).toHaveCount(2);
   await page.getByRole("button", { name: "Adjust" }).click();
   await page.locator("#reset-btn").click();

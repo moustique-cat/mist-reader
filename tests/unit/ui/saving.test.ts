@@ -38,7 +38,7 @@ let store: Store;
 let state: AppState;
 let ui: ReaderUi;
 
-/** Opens the text and clears its first word, as resting on it would. */
+/** Opens the text and clears its first word, as holding on it would. */
 function openAndClearFirst(id: string, m: TextMeta, p: Progress) {
   openReader(state, ui, id, m, BODY, p);
   const r = state.reader as ReaderSession;

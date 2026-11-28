@@ -33,9 +33,8 @@ export interface ReaderSession {
   cleared: number;
   dirty: boolean;
   saveTimer: ReturnType<typeof setTimeout> | 0;
-  inside: boolean;
-  armed: boolean;
-  anchor: { x: number; y: number } | null;
+  /** True while a button held down on the text is clearing it. */
+  pressing: boolean;
   cx: number;
   cy: number;
   last: number;

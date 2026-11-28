@@ -1,4 +1,4 @@
-import { expect, longWords, restOn, seedTexts, test } from "./helpers";
+import { expect, longWords, holdOn, seedTexts, test } from "./helpers";
 
 test("no third-party requests", async ({ page, thirdPartyRequests }) => {
   await page.goto("./");
@@ -37,7 +37,7 @@ test("library is not rebuilt while reading", async ({ page }) => {
   });
 
   const words = page.locator("#paras .w");
-  for (let i = 0; i < 10; i++) await restOn(page, words.nth(i), 300);
+  for (let i = 0; i < 10; i++) await holdOn(page, words.nth(i), 300);
 
   const count = await page.evaluate(
     () => (window as unknown as { __mutations: number }).__mutations,

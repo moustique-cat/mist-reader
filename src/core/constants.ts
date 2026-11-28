@@ -13,7 +13,6 @@ export const SAVE_RETRY_MS = 10000;
 export const ACTIVE_WINDOW_MS = 4000;
 export const MAX_FRAME_S = 0.05;
 export const MAX_ACTIVE_STEP_S = 0.25;
-export const ARM_DISTANCE_PX = 4;
 
 export const PACE_MIN_MS = 120000;
 export const PACE_MIN_WORDS = 150;

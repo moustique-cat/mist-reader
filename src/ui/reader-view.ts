@@ -109,7 +109,7 @@ export function hitTest(state: AppState, ui: ReaderUi): void {
   const r = state.reader;
   if (!r) return;
   r.zone = [];
-  if (!r.inside) {
+  if (!r.pressing) {
     updateLens(state, ui);
     return;
   }
