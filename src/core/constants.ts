@@ -32,3 +32,10 @@ export const SAMPLE_TEXT = [
   "Whatever the cause, fog limits how far we can see more than almost any other weather. A light rain barely affects visibility. A thick fog can cut it to a few metres, because each droplet scatters light in every direction, and there are millions of them in every cubic metre of air.",
   "That scattering is also why fog looks white. The droplets are large compared with the wavelengths of visible light, so they scatter all colours about equally, and the mix of all colours reads as white.",
 ].join("\n\n");
+
+/** Throttle positions below this count as released. */
+export const THROTTLE_DEAD = 0.06;
+/** How many words ahead of the throttle's front are part-way clear. */
+export const THROTTLE_SOFT_WORDS = 3;
+/** Seconds for a held right arrow to push the throttle all the way. */
+export const THROTTLE_KEY_RAMP_S = 1.2;
