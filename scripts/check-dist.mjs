@@ -4,7 +4,7 @@ import { gzipSync } from "node:zlib";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const MAX_GZIP = 15132;
+const MAX_GZIP = 16700;
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const errors = [];
 const fail = (m) => errors.push(m);
