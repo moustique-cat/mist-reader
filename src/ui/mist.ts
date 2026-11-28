@@ -6,10 +6,8 @@ import {
 } from "../core/constants";
 import type { AppState, ReaderSession } from "./app-state";
 import {
-  checkMarker,
   hitTest,
   paint,
-  placeMarker,
   updateLens,
   updateStatus,
   type ReaderUi,
@@ -68,7 +66,6 @@ export function wireMist(state: AppState, ui: ReaderUi): void {
     if (completed) {
       updateLens(state, ui);
       updateStatus(state, ui);
-      checkMarker(state, ui);
     }
     r.raf = requestAnimationFrame(frame);
   };
@@ -117,10 +114,7 @@ export function wireMist(state: AppState, ui: ReaderUi): void {
   );
   window.addEventListener("resize", () => {
     state.layoutVersion++;
-    if (state.reader) {
-      hitTest(state, ui);
-      placeMarker(state, ui);
-    }
+    if (state.reader) hitTest(state, ui);
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && state.reader) flush(state, state.reader, ui);

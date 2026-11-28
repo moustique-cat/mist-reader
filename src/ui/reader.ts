@@ -5,7 +5,7 @@ import { byId } from "./dom";
 import { exitFocus } from "./focus";
 import type { Library } from "./library";
 import { errorText, showNote } from "./notes";
-import { paint, placeMarker, updateStatus, type ReaderUi } from "./reader-view";
+import { paint, updateStatus, type ReaderUi } from "./reader-view";
 import { flush } from "./saving";
 import { closeReset } from "./start-over";
 
@@ -47,7 +47,6 @@ export function openReader(
     raf: 0,
     zone: [],
     lastWritten: prog.levels || "",
-    markerIdx: -1,
     lineHeight: 0,
     lineHeightV: -1,
   };
@@ -87,14 +86,12 @@ export function openReader(
   closeReset();
   state.layoutVersion++;
   updateStatus(state, ui);
-  placeMarker(state, ui);
   requestAnimationFrame(() => resumeScroll(state));
   if (document.fonts?.ready)
     document.fonts.ready.then(() => {
       const cur = state.reader;
       if (cur && cur.id === id) {
         state.layoutVersion++;
-        placeMarker(state, ui);
         if (!cur.lastMove) resumeScroll(state);
       }
     });
@@ -132,7 +129,6 @@ export function closeReader(state: AppState, ui: ReaderUi): void {
   flush(state, r, ui);
   state.reader = null;
   ui.lens.classList.remove("on");
-  ui.marker.hidden = true;
 }
 
 export function backToLibrary(

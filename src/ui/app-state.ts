@@ -43,7 +43,6 @@ export interface ReaderSession {
   raf: number;
   zone: number[];
   lastWritten: string;
-  markerIdx: number;
   lineHeight: number;
   lineHeightV: number;
 }

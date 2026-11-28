@@ -3,7 +3,7 @@ import type { ZoneKey } from "../core/types";
 import { saveSetting } from "../storage";
 import type { AppState } from "./app-state";
 import { byId } from "./dom";
-import { hitTest, placeMarker, updateLens, type ReaderUi } from "./reader-view";
+import { hitTest, updateLens, type ReaderUi } from "./reader-view";
 
 /** The Adjust panel: mist, lift time, clearing width and the clearing band. */
 export function wireAdjust(state: AppState, ui: ReaderUi): void {
@@ -73,6 +73,5 @@ export function wireAdjust(state: AppState, ui: ReaderUi): void {
     panel.hidden = !open;
     settingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
     state.layoutVersion++;
-    if (state.reader) placeMarker(state, ui);
   });
 }

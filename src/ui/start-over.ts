@@ -1,12 +1,6 @@
 import type { AppState } from "./app-state";
 import { byId } from "./dom";
-import {
-  paint,
-  placeMarker,
-  updateLens,
-  updateStatus,
-  type ReaderUi,
-} from "./reader-view";
+import { paint, updateLens, updateStatus, type ReaderUi } from "./reader-view";
 import { flush } from "./saving";
 
 /** Puts the Start over row back to its question. */
@@ -40,7 +34,6 @@ export function wireStartOver(state: AppState, ui: ReaderUi): void {
     r.cleared = 0;
     r.lastWord = -1;
     updateStatus(state, ui);
-    placeMarker(state, ui);
     updateLens(state, ui);
     r.dirty = true;
     flush(state, r, ui);
@@ -55,7 +48,6 @@ export function wireStartOver(state: AppState, ui: ReaderUi): void {
       });
       r.lastWord = prev.lastWord;
       updateStatus(state, ui);
-      placeMarker(state, ui);
       updateLens(state, ui);
       r.dirty = true;
       flush(state, r, ui);

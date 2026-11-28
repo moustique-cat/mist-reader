@@ -47,7 +47,7 @@ function init(): void {
   wireMist(state, ui);
   wireAdjust(state, ui);
   wireStartOver(state, ui);
-  wireFocus(state, ui);
+  wireFocus(state);
 
   let note = persistent ? "" : BLOCKED_NOTE;
   if (touchOnly()) note = (note ? note + " " : "") + TOUCH_NOTE;

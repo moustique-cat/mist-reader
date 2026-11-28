@@ -26,8 +26,8 @@ test("progress survives a reload @reader", async ({ page }) => {
   await expect(page.locator(".t-meta")).toContainText("20% read");
   await page.locator("#text-list .open").click();
   await expect(page.locator(".w.d")).toHaveCount(2);
-  await expect(page.locator("#marker")).toBeVisible();
-  await expect(page.locator("#marker")).toHaveText("You stopped here");
+  // No "You stopped here" label over the text.
+  await expect(page.getByText("You stopped here")).toHaveCount(0);
 });
 
 test("closing right after clearing keeps progress @reader", async ({

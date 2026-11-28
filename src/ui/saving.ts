@@ -4,13 +4,7 @@ import { progressToSave, remoteUpdate } from "../core/progress";
 import type { Progress } from "../core/types";
 import type { AppState, ReaderSession } from "./app-state";
 import { errorText, SAVE_NOTE, showNote } from "./notes";
-import {
-  checkMarker,
-  paint,
-  updateLens,
-  updateStatus,
-  type ReaderUi,
-} from "./reader-view";
+import { paint, updateLens, updateStatus, type ReaderUi } from "./reader-view";
 
 /** Notes unsaved progress; it goes out within SAVE_EVERY_MS. */
 export function markDirty(
@@ -106,5 +100,4 @@ export function onRemote(state: AppState, ui: ReaderUi, p: Progress): void {
   r.lastWritten = p.levels;
   updateLens(state, ui);
   updateStatus(state, ui);
-  checkMarker(state, ui);
 }

@@ -12,7 +12,7 @@ import {
 import { byId } from "./dom";
 import { UndoBar } from "./notes";
 
-// The reader's elements and how its words, status, marker and band are drawn.
+// The reader's elements and how its words, status and band are drawn.
 // No other reader module is imported here, so all of them can import this.
 
 /** The reader's elements, looked up once. */
@@ -22,7 +22,6 @@ export interface ReaderUi {
   box: HTMLElement;
   paras: HTMLElement;
   lens: HTMLElement;
-  marker: HTMLElement;
   status: HTMLElement;
   bar: HTMLElement;
   title: HTMLInputElement;
@@ -39,7 +38,6 @@ export function createReaderUi(): ReaderUi {
     box: byId("mist-box"),
     paras: byId("paras"),
     lens: byId("lens"),
-    marker: byId("marker"),
     status: byId("r-status"),
     bar: byId("r-bar"),
     title: byId<HTMLInputElement>("title-input"),
@@ -68,38 +66,6 @@ export function updateStatus(state: AppState, ui: ReaderUi): void {
   const done = r.cleared;
   ui.status.textContent = readerStatus(done, total, currentPace(state).wpm);
   ui.bar.style.width = (total ? (100 * done) / total : 0) + "%";
-}
-
-/** Puts "You stopped here" over the first word not yet cleared after the last one cleared. */
-export function placeMarker(state: AppState, ui: ReaderUi): void {
-  ui.marker.hidden = true;
-  const r = state.reader;
-  if (!r || r.lastWord < 0) {
-    if (r) r.markerIdx = -1;
-    return;
-  }
-  let idx = -1;
-  for (let i = r.lastWord + 1; i < r.words.length; i++) {
-    if (r.words[i].c < 1) {
-      idx = i;
-      break;
-    }
-  }
-  r.markerIdx = idx;
-  if (idx < 0) return;
-  const e = r.words[idx].el;
-  ui.marker.style.transform =
-    "translate(" + e.offsetLeft + "px," + (e.offsetTop - 15) + "px)";
-  ui.marker.hidden = false;
-}
-
-/** Hides the marker once its word has cleared. */
-export function checkMarker(state: AppState, ui: ReaderUi): void {
-  const r = state.reader;
-  if (r && r.markerIdx >= 0 && r.words[r.markerIdx].c >= 1) {
-    r.markerIdx = -1;
-    ui.marker.hidden = true;
-  }
 }
 
 /** The paragraph's word boxes, measured again only when the layout may have moved. */

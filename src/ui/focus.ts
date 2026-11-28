@@ -1,6 +1,5 @@
 import type { AppState } from "./app-state";
 import { byId } from "./dom";
-import { placeMarker, type ReaderUi } from "./reader-view";
 
 export function exitFocus(): void {
   document.body.classList.remove("focus");
@@ -10,7 +9,7 @@ export function exitFocus(): void {
 }
 
 /** Focus mode: the reading column alone, full screen where the browser allows it. */
-export function wireFocus(state: AppState, ui: ReaderUi): void {
+export function wireFocus(state: AppState): void {
   byId("focus-btn").addEventListener("click", () => {
     document.body.classList.add("focus");
     byId("exit-focus-btn").hidden = false;
@@ -35,6 +34,5 @@ export function wireFocus(state: AppState, ui: ReaderUi): void {
       byId("exit-focus-btn").hidden = true;
     }
     state.layoutVersion++;
-    if (state.reader) placeMarker(state, ui);
   });
 }

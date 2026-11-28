@@ -22,14 +22,6 @@ const dataKeys = (all: Record<string, string>) =>
     Object.entries(all).filter(([k]) => k.startsWith("mist.v1.")),
   );
 
-/** Where "You stopped here" goes: the first word not cleared after `lastWord`, else -1. */
-function markerIndex(levels: string, lastWord: number, wordCount: number) {
-  if (lastWord < 0) return -1;
-  for (let i = lastWord + 1; i < wordCount; i++)
-    if (levels.charAt(i) !== "z") return i;
-  return -1;
-}
-
 async function loadFixture(page: Page): Promise<void> {
   await page.goto("./");
   await page.evaluate((data) => {
@@ -63,23 +55,6 @@ test("legacy progress and settings load @reader", async ({ page }) => {
       .locator(".open")
       .click();
     await expect(page.locator(".w.d")).toHaveCount(expected);
-    const at = markerIndex(prog.levels, prog.lastWord, metaOf(id).wordCount);
-    const marker = page.locator("#marker");
-    if (at >= 0) {
-      await expect(marker).toBeVisible();
-      await expect(marker).toHaveText("You stopped here");
-      // It sits just above the first uncleared word after the last one
-      // cleared (placed again once the fonts are in).
-      await page.evaluate(() => document.fonts.ready.then(() => {}));
-      const word = await page.locator("#paras .w").nth(at).boundingBox();
-      const box = await marker.boundingBox();
-      if (!word || !box) throw new Error("marker or word has no box");
-      expect(Math.abs(box.x - word.x)).toBeLessThan(1);
-      expect(box.y).toBeLessThan(word.y);
-      expect(word.y - box.y).toBeLessThan(20);
-    } else {
-      await expect(marker).toBeHidden();
-    }
     await page.getByRole("button", { name: "← Your texts" }).click();
   }
   // Opening and leaving without moving over the text rewrites nothing.
