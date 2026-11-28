@@ -35,9 +35,8 @@ function follow(r: ReaderSession): void {
     });
 }
 
-/** Puts the clearing band over the words at the front, unless hover owns it. */
+/** Puts the clearing band over the words at the front. */
 function band(state: AppState, ui: ReaderUi, r: ReaderSession): void {
-  if (r.inside) return;
   r.zone = [];
   const at = Math.floor(r.front);
   const end = at < r.words.length ? r.paras[r.words[at].p].end : 0;
@@ -58,8 +57,7 @@ function drive(state: AppState, ui: ReaderUi, ts: number): void {
   driveRaf = requestAnimationFrame((t) => drive(state, ui, t));
   const raw = Math.max(0, (ts - driveLast) / 1000);
   driveLast = ts;
-  // The hover loop counts the time itself while the pointer is on the text.
-  if (!r.inside) r.activeMs += Math.min(raw, MAX_ACTIVE_STEP_S) * 1000;
+  r.activeMs += Math.min(raw, MAX_ACTIVE_STEP_S) * 1000;
   const n = r.words.length;
   let start = 0;
   while (start < n && r.words[start].c >= 1) start++;
@@ -96,10 +94,8 @@ function stopDriving(state: AppState, ui: ReaderUi): void {
   driveRaf = 0;
   const r = state.reader;
   if (!r) return;
-  if (!r.inside && r.zone.length) {
-    r.zone = [];
-    updateLens(state, ui);
-  }
+  r.zone = [];
+  updateLens(state, ui);
   flush(state, r, ui);
 }
 
@@ -120,7 +116,13 @@ function setPos(state: AppState, ui: ReaderUi, pos: number): void {
   );
   if (wpm > 0 && !driveRaf) {
     driveLast = performance.now();
-    if (r) r.front = -1;
+    if (r) {
+      r.front = -1;
+      // The throttle takes over from hover until it is let go: a cursor left
+      // on the text would clear whatever scrolls under it.
+      r.inside = false;
+      r.zone = [];
+    }
     driveRaf = requestAnimationFrame((t) => drive(state, ui, t));
   } else if (wpm <= 0 && driveRaf) stopDriving(state, ui);
 }
