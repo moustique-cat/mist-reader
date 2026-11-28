@@ -1,8 +1,11 @@
 import {
   expect,
+  fastLift,
   holdThrottle,
   longWords,
   releaseThrottle,
+  restOn,
+  seedTexts,
   startReading,
   test,
 } from "./helpers";
@@ -67,4 +70,92 @@ test("holding the right arrow presses the throttle, but not in the title @thrott
   await expect(grip).not.toHaveAttribute("aria-valuetext", "Stopped");
   await page.keyboard.up("ArrowRight");
   await expect(grip).toHaveAttribute("aria-valuetext", "Stopped");
+});
+
+test("holding the grip clears words in order from the start @throttle", async ({
+  page,
+}) => {
+  await startReading(page, longWords(60));
+  await holdThrottle(page, 1);
+  await expect(page.locator("#paras .w").nth(4)).toHaveClass(/\bd\b/);
+  await releaseThrottle(page);
+  const cleared = await page
+    .locator("#paras .w")
+    .evaluateAll((els) => els.map((el) => el.classList.contains("d")));
+  const n = cleared.filter(Boolean).length;
+  // One clear run from the first word, with no gaps.
+  expect(cleared.slice(0, n).every(Boolean)).toBe(true);
+  await expect(page.locator("#r-status")).toHaveText(
+    new RegExp(`^${n} of 60 words`),
+  );
+});
+
+test("releasing stops the clearing @throttle", async ({ page }) => {
+  await startReading(page, longWords(200));
+  await holdThrottle(page, 1);
+  await expect(page.locator(".w.d").nth(2)).toBeVisible();
+  await releaseThrottle(page);
+  const n = await page.locator(".w.d").count();
+  expect(n).toBeLessThan(40); // the fastest is 10 words a second
+  await page.waitForTimeout(600);
+  await expect(page.locator(".w.d")).toHaveCount(n);
+});
+
+test("cleared words survive a reload and the throttle carries on after them @throttle", async ({
+  page,
+}) => {
+  await startReading(page, longWords(60));
+  await holdThrottle(page, 1);
+  await expect(page.locator(".w.d").nth(4)).toBeVisible();
+  await releaseThrottle(page);
+  const n = await page.locator(".w.d").count();
+  await page.reload();
+  await page.locator("#text-list .open").click();
+  await expect(page.locator(".w.d")).toHaveCount(n);
+  await holdThrottle(page, 1);
+  await expect(page.locator("#paras .w").nth(n + 1)).toHaveClass(/\bd\b/);
+  await releaseThrottle(page);
+});
+
+test("the throttle skips words already clear and stops at the end @throttle", async ({
+  page,
+}) => {
+  await seedTexts(page, [{ id: "t1", body: longWords(6), levels: "0zz000" }]);
+  await page.locator("#text-list .open").click();
+  await holdThrottle(page, 1);
+  await expect(page.locator(".w.d")).toHaveCount(6);
+  await page.waitForTimeout(300); // still held at the end: nothing breaks
+  await releaseThrottle(page);
+  await expect(page.locator("#r-status")).toHaveText("Finished · all 6 words");
+});
+
+test("the page follows the clearing front @throttle", async ({ page }) => {
+  await startReading(page, longWords(1500));
+  await holdThrottle(page, 1);
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), { timeout: 30000 })
+    .toBeGreaterThan(100);
+  await releaseThrottle(page);
+});
+
+test("the clearing band sits at the throttle's front @throttle", async ({
+  page,
+}) => {
+  await startReading(page, longWords(60));
+  await page.getByRole("button", { name: "Adjust" }).click();
+  await page.locator("#band-on").click();
+  await holdThrottle(page, 0.5);
+  await expect(page.locator("#lens")).toHaveClass(/\bon\b/);
+  await releaseThrottle(page);
+  await expect(page.locator("#lens")).not.toHaveClass(/\bon\b/);
+});
+
+test("resting on a word still clears it with the bar present @throttle", async ({
+  page,
+}) => {
+  await fastLift(page);
+  await startReading(page, longWords(4));
+  const first = page.locator("#paras .w").first();
+  await restOn(page, first, 800);
+  await expect(first).toHaveClass(/\bd\b/);
 });

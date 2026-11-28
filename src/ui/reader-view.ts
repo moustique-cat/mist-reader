@@ -141,8 +141,7 @@ export function updateLens(state: AppState, ui: ReaderUi): void {
       const w = r.words[i];
       if (w.c >= 1) continue;
       const para = r.paras[w.p];
-      const g = para.geo?.[i - para.start];
-      if (g) rects.push(g);
+      rects.push(geo(state, r, para)[i - para.start]);
     }
   }
   const box = lensRect(rects);

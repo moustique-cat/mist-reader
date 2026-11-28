@@ -8,6 +8,7 @@ import { errorText, showNote } from "./notes";
 import { paint, updateStatus, type ReaderUi } from "./reader-view";
 import { flush } from "./saving";
 import { closeReset } from "./start-over";
+import { releaseThrottle } from "./throttle";
 
 export { createReaderUi, type ReaderUi } from "./reader-view";
 
@@ -122,6 +123,7 @@ export function resumeScroll(state: AppState): void {
 export function closeReader(state: AppState, ui: ReaderUi): void {
   const r = state.reader;
   if (!r) return;
+  releaseThrottle(state, ui);
   r.inside = false;
   if (r.raf) cancelAnimationFrame(r.raf);
   if (r.saveTimer) {
