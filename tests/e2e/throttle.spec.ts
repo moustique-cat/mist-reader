@@ -3,6 +3,7 @@ import {
   fastLift,
   holdThrottle,
   longWords,
+  readStorage,
   releaseThrottle,
   restOn,
   seedTexts,
@@ -158,4 +159,38 @@ test("resting on a word still clears it with the bar present @throttle", async (
   const first = page.locator("#paras .w").first();
   await restOn(page, first, 800);
   await expect(first).toHaveClass(/\bd\b/);
+});
+
+test("a cursor resting on the text clears nothing while the throttle drives @throttle", async ({
+  page,
+}) => {
+  await fastLift(page);
+  await startReading(page, longWords(60));
+  await page.locator("#mist-box").click({ position: { x: 5, y: 5 } });
+  await page.keyboard.down("ArrowRight");
+  const ahead = page.locator("#paras .w").nth(30);
+  await restOn(page, ahead, 800);
+  await expect(page.locator("#paras .w").first()).toHaveClass(/\bd\b/);
+  await expect(ahead).not.toHaveClass(/\bd\b/);
+  await page.keyboard.up("ArrowRight");
+});
+
+test("time on the throttle counts as reading with the cursor parked on the text @throttle", async ({
+  page,
+}) => {
+  const levels = "0".repeat(20) + "z" + "0".repeat(19);
+  await seedTexts(page, [{ id: "t1", body: longWords(40), levels }]);
+  await page.locator("#text-list .open").click();
+  // Parked on a clear word, hover stops counting time after four seconds.
+  await restOn(page, page.locator("#paras .w").nth(20), 4300);
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(1800);
+  await page.keyboard.up("ArrowRight");
+  await expect
+    .poll(async () => {
+      const s = await readStorage(page);
+      return (JSON.parse(s["mist.v1.prog.t1"]) as { activeMs: number })
+        .activeMs;
+    })
+    .toBeGreaterThan(5200);
 });

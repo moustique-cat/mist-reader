@@ -4,6 +4,7 @@ import {
   MAX_ACTIVE_STEP_S,
   MAX_FRAME_S,
 } from "../core/constants";
+import { throttleWpm } from "../core/throttle";
 import type { AppState, ReaderSession } from "./app-state";
 import {
   hitTest,
@@ -73,6 +74,7 @@ export function wireMist(state: AppState, ui: ReaderUi): void {
   ui.box.addEventListener("pointerenter", (e) => {
     const r = state.reader;
     if (!r || e.pointerType === "touch" || !arm(r, e)) return;
+    if (throttleWpm(r.throttle) > 0) return;
     r.cx = e.clientX;
     r.cy = e.clientY;
     r.inside = true;
@@ -84,7 +86,7 @@ export function wireMist(state: AppState, ui: ReaderUi): void {
   ui.box.addEventListener("pointermove", (e) => {
     const r = state.reader;
     if (!r || e.pointerType === "touch") return;
-    if (!arm(r, e)) return;
+    if (!arm(r, e) || throttleWpm(r.throttle) > 0) return;
     r.cx = e.clientX;
     r.cy = e.clientY;
     r.lastMove = performance.now();
