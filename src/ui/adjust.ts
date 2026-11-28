@@ -1,11 +1,11 @@
-import { MISTS, ZONES } from "../core/constants";
+import { CLEARS, MISTS, ZONES } from "../core/constants";
 import type { ZoneKey } from "../core/types";
 import { saveSetting } from "../storage";
 import type { AppState } from "./app-state";
 import { byId } from "./dom";
 import { hitTest, updateLens, type ReaderUi } from "./reader-view";
 
-/** The Adjust panel: mist, lift time, clearing width and the clearing band. */
+/** The Adjust panel: how the mist clears, mist, lift time, clearing width and band. */
 export function wireAdjust(state: AppState, ui: ReaderUi): void {
   const s = state.settings;
   const lift = byId<HTMLInputElement>("lift");
@@ -15,6 +15,7 @@ export function wireAdjust(state: AppState, ui: ReaderUi): void {
   const bandOff = byId("band-off");
 
   ui.box.dataset.mist = s.mist;
+  ui.box.dataset.clear = s.clear;
 
   lift.value = String(s.lift);
   liftV.textContent = s.lift.toFixed(1) + " s";
@@ -25,6 +26,11 @@ export function wireAdjust(state: AppState, ui: ReaderUi): void {
   });
 
   const paintSeg = (): void => {
+    for (const c of CLEARS)
+      byId("clear-" + c).setAttribute(
+        "aria-pressed",
+        c === s.clear ? "true" : "false",
+      );
     for (const m of MISTS)
       byId("mist-" + m).setAttribute(
         "aria-pressed",
@@ -38,6 +44,16 @@ export function wireAdjust(state: AppState, ui: ReaderUi): void {
     bandOn.setAttribute("aria-pressed", s.band ? "true" : "false");
     bandOff.setAttribute("aria-pressed", s.band ? "false" : "true");
   };
+  for (const c of CLEARS)
+    byId("clear-" + c).addEventListener("click", () => {
+      s.clear = c;
+      saveSetting("clear", c);
+      ui.box.dataset.clear = c;
+      paintSeg();
+      // A cursor left resting on the text must not go on clearing it.
+      if (state.reader) state.reader.pressing = false;
+      hitTest(state, ui);
+    });
   for (const m of MISTS)
     byId("mist-" + m).addEventListener("click", () => {
       s.mist = m;

@@ -7,12 +7,15 @@ export const DEFAULT_WPM = 180;
 export const ZONES = { narrow: 50, medium: 80, wide: 120 } as const;
 /** How thickly the mist covers words not yet cleared. The looks are in reader.css. */
 export const MISTS = ["light", "medium", "heavy"] as const;
+/** What lifts the mist: a button held down on the text, or the cursor resting on it. */
+export const CLEARS = ["hold", "hover"] as const;
 
 export const SAVE_EVERY_MS = 1000;
 export const SAVE_RETRY_MS = 10000;
 export const ACTIVE_WINDOW_MS = 4000;
 export const MAX_FRAME_S = 0.05;
 export const MAX_ACTIVE_STEP_S = 0.25;
+export const ARM_DISTANCE_PX = 4;
 
 export const PACE_MIN_MS = 120000;
 export const PACE_MIN_WORDS = 150;

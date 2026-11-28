@@ -24,6 +24,15 @@ test("defaults @reader", async ({ page }) => {
     "aria-pressed",
     "true",
   );
+  await expect(page.locator("#clear-hold")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator("#clear-hover")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await expect(page.locator("#mist-box")).toHaveAttribute("data-clear", "hold");
 });
 
 test("settings persist @reader", async ({ page }) => {
@@ -33,6 +42,7 @@ test("settings persist @reader", async ({ page }) => {
   await page.locator("#lift").fill("0.9");
   await page.locator("#zone-wide").click();
   await page.locator("#band-on").click();
+  await page.locator("#clear-hover").click();
   await page.reload();
   await expect(page.locator("#mist-heavy")).toHaveAttribute(
     "aria-pressed",
@@ -48,7 +58,16 @@ test("settings persist @reader", async ({ page }) => {
     "aria-pressed",
     "true",
   );
+  await expect(page.locator("#clear-hover")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator("#mist-box")).toHaveAttribute(
+    "data-clear",
+    "hover",
+  );
   const storage = await readStorage(page);
+  expect(storage["mist.set.clear"]).toBe("hover");
   expect(storage["mist.set.mist"]).toBe("heavy");
   expect(storage["mist.set.lift"]).toBe("0.9");
   expect(storage["mist.set.zone"]).toBe("wide");
@@ -75,8 +94,13 @@ test("invalid stored settings fall back @reader", async ({ page }) => {
     localStorage.setItem("mist.set.lift", "7");
     localStorage.setItem("mist.set.zone", "huge");
     localStorage.setItem("mist.set.mist", "fog");
+    localStorage.setItem("mist.set.clear", "stare");
   });
   await page.reload();
+  await expect(page.locator("#clear-hold")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(page.locator("#lift-v")).toHaveText("0.6 s");
   await expect(page.locator("#zone-medium")).toHaveAttribute(
     "aria-pressed",

@@ -118,8 +118,8 @@ function setPos(state: AppState, ui: ReaderUi, pos: number): void {
     driveLast = performance.now();
     if (r) {
       r.front = -1;
-      // The throttle takes over from a press on the text until it is let go:
-      // a button still held there would clear whatever scrolls under it.
+      // The throttle takes over from the pointer on the text until it is let
+      // go: a cursor still there would clear whatever scrolls under it.
       r.pressing = false;
       r.zone = [];
     }

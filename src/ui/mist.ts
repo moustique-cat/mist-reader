@@ -1,5 +1,6 @@
 import {
   ACTIVE_WINDOW_MS,
+  ARM_DISTANCE_PX,
   MAX_ACTIVE_STEP_S,
   MAX_FRAME_S,
 } from "../core/constants";
@@ -15,12 +16,35 @@ import {
 import { flush, markDirty } from "./saving";
 
 /**
- * Pressing on the text, the frame loop that lifts the mist while the button is
- * held, and the flushes on letting go and on leaving the page.
+ * Hover clearing reacts only after the pointer really moves: the reader opens
+ * under a resting cursor, and words must not clear before the reader has done
+ * anything.
+ */
+function arm(r: ReaderSession, e: PointerEvent): boolean {
+  if (r.armed) return true;
+  if (!r.anchor) {
+    r.anchor = { x: e.clientX, y: e.clientY };
+    return false;
+  }
+  if (
+    Math.abs(e.clientX - r.anchor.x) + Math.abs(e.clientY - r.anchor.y) <
+    ARM_DISTANCE_PX
+  )
+    return false;
+  r.armed = true;
+  return true;
+}
+
+/**
+ * The pointer on the text, the frame loop that lifts the mist under it, and
+ * the flushes on stopping and on leaving the page. The "clear by" setting
+ * picks one way or the other: a button held down on the text, or the cursor
+ * resting on it. Never both.
  */
 export function wireMist(state: AppState, ui: ReaderUi): void {
   /** The pointer whose button is down on the text, if any. */
   let held: number | null = null;
+  const hovering = (): boolean => state.settings.clear === "hover";
 
   const frame = (ts: number): void => {
     const r = state.reader;
@@ -71,20 +95,27 @@ export function wireMist(state: AppState, ui: ReaderUi): void {
     hitTest(state, ui);
   };
 
-  // Moving over the text does nothing: the mist lifts only while the button
-  // is held down on it. A finger scrolls the page instead, so touch is left out.
+  // Holding: moving over the text does nothing, and the mist lifts only while
+  // the button is down on it. Hovering: it lifts wherever the cursor rests.
+  // A finger scrolls the page instead, so touch is left out of both.
   ui.box.addEventListener("pointerdown", (e) => {
     const r = state.reader;
-    if (!r || e.pointerType === "touch" || e.button !== 0) return;
+    if (!r || hovering() || e.pointerType === "touch" || e.button !== 0) return;
     held = e.pointerId;
     // Captured, so letting go outside the text still reaches us.
     ui.box.setPointerCapture(e.pointerId);
     track(r, e);
   });
-  ui.box.addEventListener("pointermove", (e) => {
+  const over = (e: PointerEvent): void => {
     const r = state.reader;
-    if (r && e.pointerId === held) track(r, e);
-  });
+    if (!r) return;
+    if (
+      hovering() ? e.pointerType !== "touch" && arm(r, e) : e.pointerId === held
+    )
+      track(r, e);
+  };
+  ui.box.addEventListener("pointerenter", over);
+  ui.box.addEventListener("pointermove", over);
   const release = (): void => {
     held = null;
     const r = state.reader;
@@ -97,6 +128,9 @@ export function wireMist(state: AppState, ui: ReaderUi): void {
   const drop = (e: PointerEvent): void => {
     if (e.pointerId === held) release();
   };
+  ui.box.addEventListener("pointerleave", () => {
+    if (hovering()) release();
+  });
   ui.box.addEventListener("pointerup", drop);
   ui.box.addEventListener("pointercancel", drop);
   ui.box.addEventListener("lostpointercapture", drop);

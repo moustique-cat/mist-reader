@@ -4,7 +4,13 @@ import { loadSettings, saveSetting } from "../../../src/storage";
 
 beforeEach(() => localStorage.clear());
 
-const DEFAULTS = { lift: 0.6, zone: "medium", band: false, mist: "medium" };
+const DEFAULTS = {
+  lift: 0.6,
+  zone: "medium",
+  band: false,
+  mist: "medium",
+  clear: "hold",
+};
 
 const throwing = {
   getItem() {
@@ -25,6 +31,7 @@ describe("settings", () => {
     localStorage.setItem("mist.set.zone", "huge");
     localStorage.setItem("mist.set.band", "yes");
     localStorage.setItem("mist.set.mist", "fog");
+    localStorage.setItem("mist.set.clear", "stare");
     expect(loadSettings(localStorage)).toEqual(DEFAULTS);
   });
 
@@ -33,11 +40,13 @@ describe("settings", () => {
     localStorage.setItem("mist.set.zone", "wide");
     localStorage.setItem("mist.set.band", "on");
     localStorage.setItem("mist.set.mist", "heavy");
+    localStorage.setItem("mist.set.clear", "hover");
     expect(loadSettings(localStorage)).toEqual({
       lift: 1.2,
       zone: "wide",
       band: true,
       mist: "heavy",
+      clear: "hover",
     });
   });
 

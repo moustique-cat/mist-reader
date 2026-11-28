@@ -44,6 +44,7 @@ beforeEach(async () => {
     zone: "medium",
     band: true,
     mist: "medium",
+    clear: "hold",
   });
   // The same wiring as main.ts: state.texts is the store's own cache.
   store.subscribeLibrary((texts, progress) => {

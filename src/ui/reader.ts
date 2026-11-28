@@ -39,6 +39,8 @@ export function openReader(
     dirty: false,
     saveTimer: 0,
     pressing: false,
+    armed: false,
+    anchor: null,
     cx: 0,
     cy: 0,
     last: 0,

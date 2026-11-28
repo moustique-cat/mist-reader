@@ -108,6 +108,14 @@
           </button>
         </div>
         <div id="settings" class="settings wrap" hidden>
+          <span>Clear by</span>
+          <div class="seg" role="group" aria-label="Clear by">
+            <button type="button" id="clear-hold">Holding</button>
+            <button type="button" id="clear-hover">Hovering</button>
+          </div>
+          <span class="hint"
+            >Hold the mouse button down on the words, or only hover.</span
+          >
           <span>Mist</span>
           <div class="seg" role="group" aria-label="Mist">
             <button type="button" id="mist-light">Light</button>
@@ -129,9 +137,7 @@
             />
             <span id="lift-v" class="tabular">0.6 s</span>
           </div>
-          <span class="hint"
-            >How long a word takes to clear while you hold on it.</span
-          >
+          <span class="hint">How long a word takes to clear.</span>
           <span>Clearing width</span>
           <div class="seg" role="group" aria-label="Clearing width">
             <button type="button" id="zone-narrow" data-zone="narrow">

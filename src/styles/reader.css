@@ -138,8 +138,8 @@
 #mist-box p {
   margin: 0 0 1.15rem;
 }
-/* The text is pressed and dragged along to clear it, which must not select it. */
-#paras {
+/* When the text is pressed and dragged along to clear it, that must not select it. */
+#mist-box[data-clear="hold"] #paras {
   user-select: none;
   -webkit-user-select: none;
 }

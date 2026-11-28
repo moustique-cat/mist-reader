@@ -51,6 +51,7 @@ beforeEach(async () => {
     zone: "medium",
     band: true,
     mist: "medium",
+    clear: "hold",
   });
   library = createLibrary(state, () => {
     throw new Error("the reader is not part of this test");
