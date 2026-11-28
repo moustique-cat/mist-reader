@@ -23,7 +23,7 @@ import { wireThrottle } from "./ui/throttle";
 const BLOCKED_NOTE =
   "This browser isn’t letting the page save anything, so texts and progress will be lost when you close it. A private window or blocked site data can cause this.";
 const TOUCH_NOTE =
-  "On a touch screen, resting on a word won’t lift the mist. Use the bar at the bottom of a text instead.";
+  "On a touch screen, pressing on a word won’t lift the mist. Use the bar at the bottom of a text instead.";
 
 function touchOnly(): boolean {
   return (

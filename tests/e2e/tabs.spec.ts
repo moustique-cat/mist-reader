@@ -1,9 +1,8 @@
 import {
   expect,
   fastLift,
-  leaveText,
   longWords,
-  restOn,
+  holdOn,
   startReading,
   test,
 } from "./helpers";
@@ -27,9 +26,11 @@ test("progress in one tab shows in the other @reader", async ({ page }) => {
   await page.getByRole("button", { name: "← Your texts" }).click();
   await page.locator("#text-list .open").click();
   const other = await openSecondTab(page);
-  await restOn(page, page.locator("#paras .w").nth(0), 500);
+  // Back to the first tab, as a reader would be: a button held in a tab
+  // behind another gets too few frames to clear a word.
+  await page.bringToFront();
+  await holdOn(page, page.locator("#paras .w").nth(0), 500);
   await expect(page.locator(".w.d")).toHaveCount(1);
-  await leaveText(page);
   await expect(other.locator("#paras .w").nth(0)).toHaveClass(/\bd\b/, {
     timeout: 3000,
   });
@@ -38,10 +39,9 @@ test("progress in one tab shows in the other @reader", async ({ page }) => {
 test("start over in one tab wins @reader", async ({ page }) => {
   await startReading(page, longWords(10));
   const all = page.locator("#paras .w");
-  await restOn(page, all.nth(0), 500);
-  await restOn(page, all.nth(1), 500);
+  await holdOn(page, all.nth(0), 500);
+  await holdOn(page, all.nth(1), 500);
   await expect(page.locator(".w.d")).toHaveCount(2);
-  await leaveText(page);
   // Back and open again so the first save is certainly on disk.
   await page.getByRole("button", { name: "← Your texts" }).click();
   await page.locator("#text-list .open").click();

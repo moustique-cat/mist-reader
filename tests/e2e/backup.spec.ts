@@ -3,7 +3,7 @@ import {
   fastLift,
   longWords,
   readStorage,
-  restOn,
+  holdOn,
   seedTexts,
   startReading,
   test,
@@ -66,12 +66,12 @@ test("restore never lowers progress @reader", async ({ page }) => {
   await fastLift(page);
   await startReading(page, longWords(10));
   const all = page.locator("#paras .w");
-  await restOn(page, all.nth(0), 500);
+  await holdOn(page, all.nth(0), 500);
   await page.getByRole("button", { name: "← Your texts" }).click();
   const { text } = await backUp(page);
   await page.locator("#text-list .open").click();
-  await restOn(page, all.nth(1), 500);
-  await restOn(page, all.nth(2), 500);
+  await holdOn(page, all.nth(1), 500);
+  await holdOn(page, all.nth(2), 500);
   await expect(page.locator(".w.d")).toHaveCount(3);
   await page.getByRole("button", { name: "← Your texts" }).click();
   await restore(page, text);

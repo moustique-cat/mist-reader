@@ -1,6 +1,5 @@
 import {
   ACTIVE_WINDOW_MS,
-  ARM_DISTANCE_PX,
   MAX_ACTIVE_STEP_S,
   MAX_FRAME_S,
 } from "../core/constants";
@@ -16,29 +15,16 @@ import {
 import { flush, markDirty } from "./saving";
 
 /**
- * The mist reacts only after the pointer really moves: the reader opens under
- * a resting cursor, and words must not clear before the reader has done anything.
+ * Pressing on the text, the frame loop that lifts the mist while the button is
+ * held, and the flushes on letting go and on leaving the page.
  */
-function arm(r: ReaderSession, e: PointerEvent): boolean {
-  if (r.armed) return true;
-  if (!r.anchor) {
-    r.anchor = { x: e.clientX, y: e.clientY };
-    return false;
-  }
-  if (
-    Math.abs(e.clientX - r.anchor.x) + Math.abs(e.clientY - r.anchor.y) <
-    ARM_DISTANCE_PX
-  )
-    return false;
-  r.armed = true;
-  return true;
-}
-
-/** Pointer tracking, the frame loop that lifts the mist, and the flushes on leaving. */
 export function wireMist(state: AppState, ui: ReaderUi): void {
+  /** The pointer whose button is down on the text, if any. */
+  let held: number | null = null;
+
   const frame = (ts: number): void => {
     const r = state.reader;
-    if (!r || !r.inside) {
+    if (!r || !r.pressing) {
       if (r) r.raf = 0;
       return;
     }
@@ -71,46 +57,56 @@ export function wireMist(state: AppState, ui: ReaderUi): void {
     r.raf = requestAnimationFrame(frame);
   };
 
-  ui.box.addEventListener("pointerenter", (e) => {
-    const r = state.reader;
-    if (!r || e.pointerType === "touch" || !arm(r, e)) return;
+  /** Clears under the pointer, unless the throttle is doing the clearing. */
+  const track = (r: ReaderSession, e: PointerEvent): void => {
     if (throttleWpm(r.throttle) > 0) return;
     r.cx = e.clientX;
     r.cy = e.clientY;
-    r.inside = true;
-    r.last = performance.now();
-    r.lastMove = r.last;
-    hitTest(state, ui);
-    if (!r.raf) r.raf = requestAnimationFrame(frame);
-  });
-  ui.box.addEventListener("pointermove", (e) => {
-    const r = state.reader;
-    if (!r || e.pointerType === "touch") return;
-    if (!arm(r, e) || throttleWpm(r.throttle) > 0) return;
-    r.cx = e.clientX;
-    r.cy = e.clientY;
     r.lastMove = performance.now();
-    if (!r.inside) {
-      r.inside = true;
+    if (!r.pressing) {
+      r.pressing = true;
       r.last = r.lastMove;
       if (!r.raf) r.raf = requestAnimationFrame(frame);
     }
     hitTest(state, ui);
+  };
+
+  // Moving over the text does nothing: the mist lifts only while the button
+  // is held down on it. A finger scrolls the page instead, so touch is left out.
+  ui.box.addEventListener("pointerdown", (e) => {
+    const r = state.reader;
+    if (!r || e.pointerType === "touch" || e.button !== 0) return;
+    held = e.pointerId;
+    // Captured, so letting go outside the text still reaches us.
+    ui.box.setPointerCapture(e.pointerId);
+    track(r, e);
   });
-  const leave = (): void => {
+  ui.box.addEventListener("pointermove", (e) => {
+    const r = state.reader;
+    if (r && e.pointerId === held) track(r, e);
+  });
+  const release = (): void => {
+    held = null;
     const r = state.reader;
     if (!r) return;
-    r.inside = false;
+    r.pressing = false;
     r.zone = [];
     updateLens(state, ui);
     flush(state, r, ui);
   };
-  ui.box.addEventListener("pointerleave", leave);
-  window.addEventListener("blur", leave);
+  const drop = (e: PointerEvent): void => {
+    if (e.pointerId === held) release();
+  };
+  ui.box.addEventListener("pointerup", drop);
+  ui.box.addEventListener("pointercancel", drop);
+  ui.box.addEventListener("lostpointercapture", drop);
+  // A menu opened over the text swallows the pointerup.
+  ui.box.addEventListener("contextmenu", release);
+  window.addEventListener("blur", release);
   window.addEventListener(
     "scroll",
     () => {
-      if (state.reader && state.reader.inside) hitTest(state, ui);
+      if (state.reader && state.reader.pressing) hitTest(state, ui);
     },
     { passive: true },
   );

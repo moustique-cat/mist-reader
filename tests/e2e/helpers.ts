@@ -33,23 +33,27 @@ export async function startReading(page: Page, text: string): Promise<void> {
   await page.getByRole("button", { name: "Start reading" }).click();
 }
 
-/** Move next to the word, then onto it (this arms the mist), then wait. */
-export async function restOn(
+/** Press the mouse button on the word and keep it down for `ms`. */
+export async function pressOn(
   page: Page,
   word: Locator,
   ms: number,
 ): Promise<void> {
   const box = await word.boundingBox();
   if (!box) throw new Error("word is not visible");
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
-  await page.mouse.move(x - 5, y);
-  await page.mouse.move(x, y);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
   await page.waitForTimeout(ms);
 }
 
-export async function leaveText(page: Page): Promise<void> {
-  await page.mouse.move(1, 1);
+/** Hold the mouse button down on the word for `ms`, then let go. */
+export async function holdOn(
+  page: Page,
+  word: Locator,
+  ms: number,
+): Promise<void> {
+  await pressOn(page, word, ms);
+  await page.mouse.up();
 }
 
 export async function fastLift(page: Page): Promise<void> {
@@ -118,7 +122,7 @@ export async function seedTexts(
 
 const LONG_WORD = "internationalisation";
 
-/** n copies of a 20-letter word, so one `restOn` clears exactly one word. */
+/** n copies of a 20-letter word, so one `holdOn` clears exactly one word. */
 export function longWords(n: number): string {
   return Array(n).fill(LONG_WORD).join(" ");
 }

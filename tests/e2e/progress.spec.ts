@@ -2,7 +2,8 @@ import {
   expect,
   fastLift,
   readStorage,
-  restOn,
+  holdOn,
+  pressOn,
   startReading,
   test,
 } from "./helpers";
@@ -18,8 +19,8 @@ test.beforeEach(async ({ page }) => {
 test("progress survives a reload @reader", async ({ page }) => {
   await startReading(page, words(10));
   const all = page.locator("#paras .w");
-  await restOn(page, all.nth(0), 500);
-  await restOn(page, all.nth(1), 500);
+  await holdOn(page, all.nth(0), 500);
+  await holdOn(page, all.nth(1), 500);
   await expect(page.locator(".w.d")).toHaveCount(2);
   await page.getByRole("button", { name: "← Your texts" }).click();
   await page.reload();
@@ -34,8 +35,9 @@ test("closing right after clearing keeps progress @reader", async ({
   page,
 }) => {
   await startReading(page, words(10));
-  await restOn(page, page.locator("#paras .w").first(), 500);
-  // Reload well inside the 1 s save timer: only the pagehide flush can save.
+  // The button stays down, so letting go does not save. Reload well inside
+  // the 1 s save timer: only the pagehide flush can save.
+  await pressOn(page, page.locator("#paras .w").first(), 500);
   await page.reload();
   const storage = await readStorage(page);
   const key = Object.keys(storage).find((k) => k.startsWith("mist.v1.prog."));
@@ -45,7 +47,7 @@ test("closing right after clearing keeps progress @reader", async ({
 
 test("saved progress has the documented shape @reader", async ({ page }) => {
   await startReading(page, words(10));
-  await restOn(page, page.locator("#paras .w").first(), 500);
+  await holdOn(page, page.locator("#paras .w").first(), 500);
   await page.getByRole("button", { name: "← Your texts" }).click();
   const storage = await readStorage(page);
   const key = Object.keys(storage).find((k) => k.startsWith("mist.v1.prog."));

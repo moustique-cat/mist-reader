@@ -138,6 +138,11 @@
 #mist-box p {
   margin: 0 0 1.15rem;
 }
+/* The text is pressed and dragged along to clear it, which must not select it. */
+#paras {
+  user-select: none;
+  -webkit-user-select: none;
+}
 /* The mist over words not yet cleared, set by data-mist. Light is the
    original look and keeps the theme's own --mist. */
 #mist-box {

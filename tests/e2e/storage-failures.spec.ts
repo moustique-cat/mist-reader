@@ -2,7 +2,7 @@ import {
   expect,
   fastLift,
   longWords,
-  restOn,
+  holdOn,
   seedTexts,
   startReading,
   test,
@@ -22,7 +22,7 @@ test("blocked storage warns but reading works @reader", async ({ page }) => {
   await startReading(page, longWords(10));
   await page.getByRole("button", { name: "Adjust" }).click();
   await page.locator("#lift").fill("0.2");
-  await restOn(page, page.locator("#paras .w").first(), 500);
+  await holdOn(page, page.locator("#paras .w").first(), 500);
   await expect(page.locator(".w.d")).toHaveCount(1);
 });
 
@@ -42,7 +42,7 @@ test("full storage on first save @reader", async ({ page }) => {
   await expect(page.locator("#r-note")).toHaveText(
     "This text isn’t saved. The browser’s storage for this page is full. Back up, then delete a text you’ve finished to make room. You can keep reading, but it won’t be here next time.",
   );
-  await restOn(page, page.locator("#paras .w").first(), 500);
+  await holdOn(page, page.locator("#paras .w").first(), 500);
   await expect(page.locator(".w.d")).toHaveCount(1);
 });
 

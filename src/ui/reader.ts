@@ -38,9 +38,7 @@ export function openReader(
     cleared: 0,
     dirty: false,
     saveTimer: 0,
-    inside: false,
-    armed: false,
-    anchor: null,
+    pressing: false,
     cx: 0,
     cy: 0,
     last: 0,
@@ -124,7 +122,7 @@ export function closeReader(state: AppState, ui: ReaderUi): void {
   const r = state.reader;
   if (!r) return;
   releaseThrottle(state, ui);
-  r.inside = false;
+  r.pressing = false;
   if (r.raf) cancelAnimationFrame(r.raf);
   if (r.saveTimer) {
     clearTimeout(r.saveTimer);
