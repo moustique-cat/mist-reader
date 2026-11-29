@@ -6,6 +6,7 @@ import { sortTextIds, textSummary } from "../core/summary";
 import { countWords, makeTitle, newId, normalize } from "../core/text";
 import type { Progress, TextMeta } from "../core/types";
 import { currentPace, type AppState } from "./app-state";
+import { clipboardText } from "./clipboard";
 import { byId } from "./dom";
 import { errorText, SAVE_NOTE, showNote, UndoBar } from "./notes";
 
@@ -230,11 +231,38 @@ export function createLibrary(state: AppState, open: OpenText): Library {
   });
   startBtn.addEventListener("click", () => startFromRaw(pasteBox.value));
   byId("sample-btn").addEventListener("click", () => startFromRaw(SAMPLE_TEXT));
+  /** Puts text in the box where the cursor is, as typing would, so undo takes it out again. */
+  function insertInBox(text: string): void {
+    pasteBox.focus();
+    if (!document.execCommand?.("insertText", false, text)) {
+      pasteBox.setRangeText(
+        text,
+        pasteBox.selectionStart,
+        pasteBox.selectionEnd,
+        "end",
+      );
+    }
+    updatePasteSize();
+  }
+  // In the box: only a copy with formatting is taken over. Plain text is the
+  // browser's to paste.
+  pasteBox.addEventListener("paste", (e) => {
+    const html = e.clipboardData?.getData("text/html");
+    if (!html) return;
+    const plain = e.clipboardData?.getData("text/plain") ?? "";
+    const t = clipboardText(html, plain);
+    if (!t || t === plain) return;
+    e.preventDefault();
+    insertInBox(t);
+  });
   document.addEventListener("paste", (e) => {
     if (root.hidden) return;
     const a = document.activeElement;
     if (a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT")) return;
-    const t = e.clipboardData && e.clipboardData.getData("text/plain");
+    const data = e.clipboardData;
+    const t =
+      data &&
+      clipboardText(data.getData("text/html"), data.getData("text/plain"));
     if (t) {
       e.preventDefault();
       pasteBox.value = t;

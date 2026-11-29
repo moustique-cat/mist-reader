@@ -8,7 +8,7 @@ Paste a text you need to read. Every word starts blurred, and a word clears only
 
 ## How to use it
 
-- **Paste and start.** You see the word count and a rough reading time before you begin.
+- **Paste and start.** You see the word count and a rough reading time before you begin. Text copied from a web page or a document keeps its shape: each heading and list item gets a paragraph of its own, and list items keep their numbers or bullets.
 - **Read.** Press and hold on the text, and move along the words as you read them. Let go and the mist stays where it is.
 - **Or hold the throttle.** Drag the grip on the bar at the bottom to the right and the mist clears forward through the text, faster the further you pull. Let go and it stops. Holding the right arrow key does the same.
 - **Adjust.** Clear by (holding the button down, or hovering: one or the other, never both), mist (light, medium or heavy: how hard the words are to make out), lift time (how long a word takes to clear), clearing width, and the clearing band, a tint over the words that are clearing (off at first).

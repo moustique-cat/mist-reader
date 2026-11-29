@@ -26,6 +26,35 @@ describe("normalize", () => {
   it("turns non-breaking spaces into word breaks", () => {
     expect(normalize("a\u00a0b")).toEqual(["a b"]);
   });
+  it("gives a numbered line its own paragraph", () => {
+    expect(
+      normalize("Three ways:\n\n1. One way\n2. Another\n3) A third"),
+    ).toEqual(["Three ways:", "1. One way", "2. Another", "3) A third"]);
+  });
+  it("gives a bulleted line its own paragraph", () => {
+    expect(normalize("Intro\n\n- a b\n* c\n\u2022 d\n+ e")).toEqual([
+      "Intro",
+      "- a b",
+      "* c",
+      "\u2022 d",
+      "+ e",
+    ]);
+  });
+  it("keeps a wrapped list item together", () => {
+    expect(
+      normalize("Intro\n\n1. first line\n   wrapped on\n2. second"),
+    ).toEqual(["Intro", "1. first line wrapped on", "2. second"]);
+  });
+  it("does not split at a year or a dash that merely starts a line", () => {
+    expect(
+      normalize(
+        "It began in\n1998. Then it grew\n\u2014 slowly \u2014 for years\n-not a bullet\n\nEnd",
+      ),
+    ).toEqual([
+      "It began in 1998. Then it grew \u2014 slowly \u2014 for years -not a bullet",
+      "End",
+    ]);
+  });
 });
 
 describe("countWords", () => {
