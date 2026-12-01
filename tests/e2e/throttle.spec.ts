@@ -50,11 +50,16 @@ test("the bar is not in the library and does not cover the end of the text @thro
 }) => {
   await expect(page.locator("#throttle")).toBeHidden();
   await startReading(page, longWords(600));
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  const end = await page.locator("#r-end").boundingBox();
-  const bar = await page.locator("#throttle").boundingBox();
-  if (!end || !bar) throw new Error("the end of the text or the bar is hidden");
-  expect(end.y + end.height).toBeLessThanOrEqual(bar.y);
+  // Opening a text scrolls to where the reader stopped, once on the next frame
+  // and again when the fonts load, so scroll to the bottom until it holds.
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const end = await page.locator("#r-end").boundingBox();
+    const bar = await page.locator("#throttle").boundingBox();
+    if (!end || !bar)
+      throw new Error("the end of the text or the bar is hidden");
+    expect(end.y + end.height).toBeLessThanOrEqual(bar.y);
+  }).toPass({ timeout: 5000 });
 });
 
 test("holding the right arrow presses the throttle, but not in the title @throttle", async ({
