@@ -42,7 +42,7 @@ function text(taken: Taken): { title: string; paras: string[] } {
 }
 
 describe("takeText", () => {
-  it("takes the Article's headings, paragraphs and list items as paragraphs", () => {
+  it("takes the Article's headings, paragraphs and list items as paragraphs, and nothing else", () => {
     // The heading that repeats the title is left to the title, as Firefox's Reader View does.
     const { title, paras } = text(takeText(page(ARTICLE), null));
     expect(title).toBe("How fog forms – Weather Notes");
@@ -55,29 +55,7 @@ describe("takeText", () => {
     ]);
   });
 
-  it("leaves out images, captions, tables, code and the page around the Article", () => {
-    const all = text(takeText(page(ARTICLE), null)).paras.join(" ");
-    for (const gone of [
-      "Fog over a lake",
-      "Visibility",
-      "dew",
-      "Archive",
-      "Related",
-      "Subscribe",
-    ])
-      expect(all).not.toContain(gone);
-  });
-
-  it("reads the Selection instead of the Article", () => {
-    const doc = page(ARTICLE);
-    const range = doc.createRange();
-    range.selectNodeContents(doc.querySelector("h2") as Element);
-    const selection = doc.getSelection() as Selection;
-    selection.addRange(range);
-    expect(text(takeText(doc, selection)).paras).toEqual(["Kinds of fog"]);
-  });
-
-  it("splits a Selection into paragraphs as a paste does", () => {
+  it("reads the Selection instead of the Article, split into paragraphs as a paste is", () => {
     const doc = page(ARTICLE);
     const range = doc.createRange();
     range.setStartBefore(doc.querySelector("h2") as Element);

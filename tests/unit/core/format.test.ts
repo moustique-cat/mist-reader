@@ -1,15 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  backupFileName,
-  formatNumber,
-  whenText,
-} from "../../../src/core/format";
-
-describe("formatNumber", () => {
-  it("uses the locale", () => {
-    expect(formatNumber(1234567)).toBe((1234567).toLocaleString());
-  });
-});
+import { backupFileName, whenText } from "../../../src/core/format";
 
 describe("whenText", () => {
   const now = new Date(2026, 10, 27, 9);

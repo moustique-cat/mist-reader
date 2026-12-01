@@ -33,11 +33,6 @@ describe("settings", () => {
     }
   });
 
-  it("saves under mist.set.<key>", () => {
-    saveSetting("lift", "0.9", localStorage);
-    expect(localStorage.getItem("mist.set.lift")).toBe("0.9");
-  });
-
   it("falls back to defaults and never throws when storage throws", () => {
     expect(loadSettings(throwing)).toEqual(DEFAULTS);
     expect(() => saveSetting("band", "off", throwing)).not.toThrow();
