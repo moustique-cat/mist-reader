@@ -54,6 +54,8 @@ Where things are:
 - `tests/e2e`: Playwright tests that drive the built page in Chromium. `tests/fixtures` holds data saved by the original app, to check it still opens.
 - `tests/firefox`: tests that install the built extension in Firefox and press its button.
 
+Before changing something, read `docs/design-rules.md` (how the interface, its text and the code are written), `GLOSSARY.md` (the words the project uses: Text, Reader, Clear, Throttle…) and the decisions in `docs/adr/`. Issues and specs are on GitHub.
+
 `npm run check` runs the e2e tests, which need Chromium: run `npx playwright install chromium`, or set `PW_CHROMIUM_PATH` to an existing Chromium binary.
 
 ### Building the Firefox extension
@@ -71,7 +73,15 @@ To try it, open `about:debugging` in Firefox, choose "This Firefox", then "Load 
 
 `npm run check` also lints the extension and tests it in real Firefox (`tests/firefox`), which needs Firefox 140 or newer and geckodriver. They are found on the `PATH`, as on CI, or set `FIREFOX_PATH` and `GECKODRIVER_PATH`. Each test run starts Firefox with a new, empty profile. Point `FIREFOX_PATH` at a copy of Firefox kept for testing, not the one you browse with. CI keeps each build's `.zip` as an artifact. The extension's version is in `extension/public/manifest.json`, raised by hand for each release.
 
-Pushes to `main` deploy automatically.
+### Changing `main`
+
+`main` only takes changes through a pull request, and a pull request merges only once CI's `check` job has passed. No one can push to `main` directly, force-push it or delete it, admins included. Each merge into `main` deploys the web app to GitHub Pages.
+
+### Dependencies
+
+`.npmrc` holds the rules every install follows: a new release waits 7 days before npm installs it, versions are written exactly, packages come from the npm registry only, and a dependency's install script runs only if `allowScripts` in `package.json` approves it. For an urgent security fix, `npm install --min-release-age=0 <name>@<version>` skips the wait.
+
+Dependabot proposes updates once a month, after the same 7-day wait. Its pull requests go through CI like any other, and nothing merges unless you merge it.
 
 ## License
 
