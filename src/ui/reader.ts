@@ -83,7 +83,7 @@ export function openReader(
   ui.undo.hide();
   showNote(
     ui.note,
-    state.store.persistent ? "" : (ui.libraryNote.textContent ?? ""),
+    state.store.persistent ? "" : (ui.libraryNote?.textContent ?? ""),
   );
   delete ui.note.dataset.kind;
   closeReset();

@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Mist Reader",
+  "version": "1.0.0",
+  "description": "Read a page's article under a mist that lifts only where you hold or hover, so your eyes stay on one place at a time.",
+  "icons": { "48": "icon.svg", "96": "icon.svg" },
+  "action": {
+    "default_title": "Read this page in Mist Reader",
+    "default_icon": "icon.svg",
+    "default_popup": "button.html",
+    "default_area": "navbar"
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "mist-reader@moustique-cat",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}

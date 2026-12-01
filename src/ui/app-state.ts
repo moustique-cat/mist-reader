@@ -1,6 +1,6 @@
 import { readingPace } from "../core/pace";
 import type { Pace, Progress, Rect, TextMeta } from "../core/types";
-import type { Settings, Store } from "../storage";
+import type { Settings, SettingsStorage, Store } from "../storage";
 import { BodyCache } from "./body-cache";
 
 export interface Word {
@@ -66,9 +66,15 @@ export interface AppState {
   /** Bumped whenever word positions may have moved. */
   layoutVersion: number;
   settings: Settings;
+  /** Where a changed setting is saved; localStorage when not given. */
+  settingsStorage?: SettingsStorage;
 }
 
-export function createAppState(store: Store, settings: Settings): AppState {
+export function createAppState(
+  store: Store,
+  settings: Settings,
+  settingsStorage?: SettingsStorage,
+): AppState {
   return {
     store,
     texts: new Map(),
@@ -79,6 +85,7 @@ export function createAppState(store: Store, settings: Settings): AppState {
     reader: null,
     layoutVersion: 0,
     settings,
+    settingsStorage,
   };
 }
 

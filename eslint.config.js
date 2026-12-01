@@ -5,7 +5,13 @@ import { defineConfig } from "eslint/config";
 
 export default defineConfig(
   {
-    ignores: ["dist", "playwright-report", "test-results", ".superpowers"],
+    ignores: [
+      "dist",
+      "dist-extension",
+      "playwright-report",
+      "test-results",
+      ".superpowers",
+    ],
   },
   js.configs.recommended,
   tseslint.configs.recommended,

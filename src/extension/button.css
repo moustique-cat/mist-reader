@@ -1,0 +1,9 @@
+body {
+  margin: 0;
+  width: 20rem;
+  background: var(--surface);
+}
+#message {
+  margin: 0;
+  padding: 0.75rem 1rem;
+}

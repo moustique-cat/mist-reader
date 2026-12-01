@@ -1,0 +1,4 @@
+/* The Page's title is shown as text: it can't be renamed here. */
+#title-input[readonly] {
+  pointer-events: none;
+}

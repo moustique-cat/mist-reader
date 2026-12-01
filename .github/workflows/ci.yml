@@ -22,6 +22,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # Also runs the Firefox extension's tests, with the Firefox and
+      # geckodriver the runner image provides.
       - run: npm run check
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         if: ${{ !cancelled() }}
@@ -29,6 +31,12 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+      - run: npm run package:extension
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: firefox-extension
+          path: web-ext-artifacts/*.zip
+          retention-days: 90
 
   deploy:
     needs: check

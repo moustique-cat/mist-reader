@@ -1,6 +1,9 @@
 import { CLEARS, MISTS, SETTINGS_PREFIX, ZONES } from "../core/constants";
 import type { ClearKey, MistKey, ZoneKey } from "../core/types";
 
+/** Where settings are kept: localStorage in the web app, or anything that reads and writes the same keys. */
+export type SettingsStorage = Pick<Storage, "getItem" | "setItem">;
+
 export interface Settings {
   lift: number;
   zone: ZoneKey;
@@ -10,7 +13,7 @@ export interface Settings {
 }
 
 function read(
-  storage: Storage | undefined,
+  storage: SettingsStorage | undefined,
   k: string,
   fallback: string,
 ): string {
@@ -21,7 +24,7 @@ function read(
   }
 }
 
-export function loadSettings(storage?: Storage): Settings {
+export function loadSettings(storage?: SettingsStorage): Settings {
   let lift = parseFloat(read(storage, "lift", "0.6"));
   if (!(lift >= 0.2 && lift <= 1.5)) lift = 0.6;
   const z = read(storage, "zone", "medium");
@@ -47,7 +50,7 @@ export function loadSettings(storage?: Storage): Settings {
 export function saveSetting(
   key: "lift" | "zone" | "band" | "mist" | "clear",
   value: string,
-  storage?: Storage,
+  storage?: SettingsStorage,
 ): void {
   try {
     (storage ?? localStorage).setItem(SETTINGS_PREFIX + key, value);
