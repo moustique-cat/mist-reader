@@ -1,8 +1,11 @@
 import {
+  backToLibrary,
   expect,
   fastLift,
-  longWords,
   holdOn,
+  longWords,
+  openText,
+  startOver,
   startReading,
   test,
 } from "./helpers";
@@ -11,7 +14,7 @@ import type { Page } from "@playwright/test";
 async function openSecondTab(page: Page): Promise<Page> {
   const other = await page.context().newPage();
   await other.goto("./");
-  await other.locator("#text-list .open").click();
+  await openText(other);
   await expect(other.locator("#paras .w")).toHaveCount(10);
   return other;
 }
@@ -21,10 +24,10 @@ test.beforeEach(async ({ page }) => {
   await fastLift(page);
 });
 
-test("progress in one tab shows in the other @reader", async ({ page }) => {
+test("progress in one tab shows in the other", async ({ page }) => {
   await startReading(page, longWords(10));
-  await page.getByRole("button", { name: "← Your texts" }).click();
-  await page.locator("#text-list .open").click();
+  await backToLibrary(page);
+  await openText(page);
   const other = await openSecondTab(page);
   // Back to the first tab, as a reader would be: a button held in a tab
   // behind another gets too few frames to clear a word.
@@ -36,26 +39,24 @@ test("progress in one tab shows in the other @reader", async ({ page }) => {
   });
 });
 
-test("start over in one tab wins @reader", async ({ page }) => {
+test("start over in one tab wins", async ({ page }) => {
   await startReading(page, longWords(10));
   const all = page.locator("#paras .w");
   await holdOn(page, all.nth(0), 500);
   await holdOn(page, all.nth(1), 500);
   await expect(page.locator(".w.d")).toHaveCount(2);
   // Back and open again so the first save is certainly on disk.
-  await page.getByRole("button", { name: "← Your texts" }).click();
-  await page.locator("#text-list .open").click();
+  await backToLibrary(page);
+  await openText(page);
   await expect(page.locator(".w.d")).toHaveCount(2);
 
   const other = await openSecondTab(page);
   await expect(other.locator(".w.d")).toHaveCount(2);
-  await other.getByRole("button", { name: "Adjust" }).click();
-  await other.locator("#reset-btn").click();
-  await other.locator("#reset-yes").click();
+  await startOver(other);
   await expect(other.locator(".w.d")).toHaveCount(0);
 
   await expect(page.locator(".w.d")).toHaveCount(0, { timeout: 3000 });
-  await page.getByRole("button", { name: "← Your texts" }).click();
-  await page.locator("#text-list .open").click();
+  await backToLibrary(page);
+  await openText(page);
   await expect(page.locator(".w.d")).toHaveCount(0);
 });

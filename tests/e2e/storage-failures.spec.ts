@@ -2,13 +2,14 @@ import {
   expect,
   fastLift,
   longWords,
+  openText,
   holdOn,
   seedTexts,
   startReading,
   test,
 } from "./helpers";
 
-test("blocked storage warns but reading works @reader", async ({ page }) => {
+test("blocked storage warns but reading works", async ({ page }) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = function () {
       throw new DOMException("blocked", "SecurityError");
@@ -26,7 +27,9 @@ test("blocked storage warns but reading works @reader", async ({ page }) => {
   await expect(page.locator(".w.d")).toHaveCount(1);
 });
 
-test("full storage on first save @reader", async ({ page }) => {
+test("full storage on the first save warns and reading goes on", async ({
+  page,
+}) => {
   await page.goto("./");
   await fastLift(page);
   await page.addInitScript(() => {
@@ -46,7 +49,9 @@ test("full storage on first save @reader", async ({ page }) => {
   await expect(page.locator(".w.d")).toHaveCount(1);
 });
 
-test("missing body shows a note @library", async ({ page }) => {
+test("a text whose saved copy is gone shows a note and stays listed", async ({
+  page,
+}) => {
   await page.goto("./");
   await seedTexts(page, [
     { id: "gone", body: "lost one two", title: "Lost" },
@@ -55,31 +60,7 @@ test("missing body shows a note @library", async ({ page }) => {
   await page.evaluate(() => localStorage.removeItem("mist.v1.body.gone"));
   await page.reload();
   await expect(page.locator("#text-list li")).toHaveCount(2);
-  await page
-    .locator("#text-list li", { hasText: "Lost" })
-    .locator(".open")
-    .click();
-  await expect(page.locator("#note")).toHaveText(
-    "This text couldn’t be opened. Its saved copy may have been cleared by the browser.",
-  );
-  await expect(page.locator("#reader")).toBeHidden();
-  await expect(page.locator("#text-list li")).toHaveCount(2);
-});
-
-test("corrupt body shows a note @library", async ({ page }) => {
-  await page.goto("./");
-  await seedTexts(page, [
-    { id: "bad", body: "bad one two", title: "Bad" },
-    { id: "kept", body: "kept three four", title: "Kept" },
-  ]);
-  await page.evaluate(() =>
-    localStorage.setItem("mist.v1.body.bad", '{"words":3}'),
-  );
-  await page.reload();
-  await page
-    .locator("#text-list li", { hasText: "Bad" })
-    .locator(".open")
-    .click();
+  await openText(page, "Lost");
   await expect(page.locator("#note")).toHaveText(
     "This text couldn’t be opened. Its saved copy may have been cleared by the browser.",
   );

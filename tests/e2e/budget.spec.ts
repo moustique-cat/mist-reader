@@ -1,4 +1,11 @@
-import { expect, longWords, holdOn, seedTexts, test } from "./helpers";
+import {
+  expect,
+  holdOn,
+  longWords,
+  openText,
+  seedTexts,
+  test,
+} from "./helpers";
 
 test("no third-party requests", async ({ page, thirdPartyRequests }) => {
   await page.goto("./");
@@ -24,7 +31,7 @@ test("library is not rebuilt while reading", async ({ page }) => {
     { id: "b", body: "second text here", title: "Beta" },
     { id: "c", body: "third text here", title: "Gamma" },
   ]);
-  await page.getByText("Alpha").first().click();
+  await openText(page, "Alpha");
   await expect(page.locator("#reader")).toBeVisible();
 
   await page.evaluate(() => {

@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { blankProgress } from "../../../src/core/progress";
 import type { TextMeta } from "../../../src/core/types";
@@ -14,10 +12,9 @@ import {
   wireReader,
   type ReaderUi,
 } from "../../../src/ui/reader";
+import { pageMarkup, SETTINGS, tick } from "../helpers";
 
-const page = readFileSync(join(process.cwd(), "index.html"), "utf8");
-const bodyMarkup = new DOMParser().parseFromString(page, "text/html").body
-  .innerHTML;
+const bodyMarkup = pageMarkup();
 
 const BODY = "one two three four";
 const META: TextMeta = {
@@ -27,7 +24,6 @@ const META: TextMeta = {
   tokenizer: 1,
   createdAt: 1,
 };
-const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
 let store: Store;
 let state: AppState;
@@ -39,13 +35,7 @@ beforeEach(async () => {
   vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 0);
   document.body.innerHTML = bodyMarkup;
   store = createLocalStore(localStorage, window);
-  state = createAppState(store, {
-    lift: 0.6,
-    zone: "medium",
-    band: true,
-    mist: "medium",
-    clear: "hold",
-  });
+  state = createAppState(store, SETTINGS);
   // The same wiring as main.ts: state.texts is the store's own cache.
   store.subscribeLibrary((texts, progress) => {
     state.texts = texts;

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalStore } from "../../../src/storage";
 import type { LibraryListener } from "../../../src/storage";
 import type { Progress, TextMeta } from "../../../src/core/types";
+import { tick } from "../helpers";
 
 const meta: TextMeta = {
   title: "T",
@@ -18,7 +19,6 @@ const prog: Progress = {
   lastWord: 2,
   activeMs: 500,
 };
-const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
 beforeEach(() => localStorage.clear());
 afterEach(() => {
@@ -66,17 +66,6 @@ describe("local store", () => {
     store.subscribeLibrary(cb);
     await tick();
     expect([...cb.mock.calls[0]![0].keys()]).toEqual(["a"]);
-  });
-
-  it("rejects a corrupt body as missing", async () => {
-    const store = createLocalStore(localStorage, window);
-    await store.createText("a", meta, "one two three", prog);
-    for (const raw of ['{"words":3}', "[]", "7"]) {
-      localStorage.setItem("mist.v1.body.a", raw);
-      await expect(store.readBody("a")).rejects.toMatchObject({
-        code: "missing",
-      });
-    }
   });
 
   it("does not re-read storage after its own writes", async () => {

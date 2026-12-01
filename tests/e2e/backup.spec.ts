@@ -1,9 +1,13 @@
 import {
+  backToLibrary,
+  deleteText,
   expect,
   fastLift,
-  longWords,
-  readStorage,
   holdOn,
+  longWords,
+  openText,
+  readStorage,
+  seedAlphaAndBeta,
   seedTexts,
   startReading,
   test,
@@ -13,14 +17,6 @@ import type { Page } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
-
-async function seedTwo(page: Page): Promise<void> {
-  await seedTexts(page, [
-    { id: "a", body: "alpha one two", title: "Alpha" },
-    { id: "b", body: "beta three four", title: "Beta" },
-  ]);
-  await expect(page.locator("#text-list li")).toHaveCount(2);
-}
 
 async function backUp(page: Page): Promise<{ name: string; text: string }> {
   const dl = page.waitForEvent("download");
@@ -43,8 +39,8 @@ async function restore(page: Page, content: string): Promise<void> {
   });
 }
 
-test("backup downloads the documented file @library", async ({ page }) => {
-  await seedTwo(page);
+test("backup downloads the documented file", async ({ page }) => {
+  await seedAlphaAndBeta(page);
   const { name, text } = await backUp(page);
   expect(name).toMatch(/^mist-reader-backup-\d{4}-\d{2}-\d{2}\.json$/);
   const data = JSON.parse(text);
@@ -62,40 +58,38 @@ test("backup downloads the documented file @library", async ({ page }) => {
   );
 });
 
-test("restore never lowers progress @reader", async ({ page }) => {
+test("restore never lowers progress", async ({ page }) => {
   await fastLift(page);
   await startReading(page, longWords(10));
   const all = page.locator("#paras .w");
   await holdOn(page, all.nth(0), 500);
-  await page.getByRole("button", { name: "← Your texts" }).click();
+  await backToLibrary(page);
   const { text } = await backUp(page);
-  await page.locator("#text-list .open").click();
+  await openText(page);
   await holdOn(page, all.nth(1), 500);
   await holdOn(page, all.nth(2), 500);
   await expect(page.locator(".w.d")).toHaveCount(3);
-  await page.getByRole("button", { name: "← Your texts" }).click();
+  await backToLibrary(page);
   await restore(page, text);
   await expect(page.locator("#keep-msg")).toHaveText(
     "Restored: brought 1 up to date.",
   );
-  await page.locator("#text-list .open").click();
+  await openText(page);
   await expect(page.locator(".w.d")).toHaveCount(3);
 });
 
-test("restore adds missing texts @library", async ({ page }) => {
+test("restore adds missing texts", async ({ page }) => {
   await seedTexts(page, [{ id: "a", body: "alpha one two", title: "Alpha" }]);
   await expect(page.locator("#text-list li")).toHaveCount(1);
   const { text } = await backUp(page);
-  const li = page.locator("#text-list li");
-  await li.getByRole("button", { name: "Delete Alpha" }).click();
-  await li.getByRole("button", { name: "Delete", exact: true }).click();
+  await deleteText(page, "Alpha");
   await expect(page.locator("#text-list li")).toHaveCount(0);
   await restore(page, text);
   await expect(page.locator("#keep-msg")).toHaveText("Restored: added 1 text.");
   await expect(page.locator("#text-list li")).toHaveCount(1);
 });
 
-test("restore ignores malformed progress @library", async ({ page }) => {
+test("restore ignores malformed progress", async ({ page }) => {
   await seedTexts(page, [
     { id: "a", body: "alpha one two", title: "Alpha", levels: "zz0" },
   ]);
@@ -143,21 +137,21 @@ test("restore ignores malformed progress @library", async ({ page }) => {
 });
 
 test.describe("malformed backups", () => {
-  test("not JSON @library", async ({ page }) => {
+  test("not JSON", async ({ page }) => {
     await restore(page, "not json");
     await expect(page.locator("#keep-msg")).toHaveText(
       "That file isn’t a Mist Reader backup.",
     );
   });
 
-  test("wrong app @library", async ({ page }) => {
+  test("wrong app", async ({ page }) => {
     await restore(page, '{"app":"other","texts":[]}');
     await expect(page.locator("#keep-msg")).toHaveText(
       "That file isn’t a Mist Reader backup.",
     );
   });
 
-  test("unreadable items are skipped @library", async ({ page }) => {
+  test("unreadable items are skipped", async ({ page }) => {
     const meta = (tokenizer: number) => ({
       title: "T",
       wordCount: 2,
