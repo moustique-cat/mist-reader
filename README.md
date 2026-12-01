@@ -81,7 +81,7 @@ To try it, open `about:debugging` in Firefox, choose "This Firefox", then "Load 
 
 `.npmrc` holds the rules every install follows: a new release waits 7 days before npm installs it, versions are written exactly, packages come from the npm registry only, and a dependency's install script runs only if `allowScripts` in `package.json` approves it. For an urgent security fix, `npm install --min-release-age=0 <name>@<version>` skips the wait.
 
-Dependabot proposes updates once a month, after the same 7-day wait. Its pull requests go through CI like any other, and nothing merges unless you merge it.
+Dependabot proposes updates once a month, after the same 7-day wait. It also flags dependencies with a known vulnerability and proposes a fix as soon as there is one, without the wait. Its pull requests go through CI like any other, and nothing merges unless you merge it.
 
 ## License
 
