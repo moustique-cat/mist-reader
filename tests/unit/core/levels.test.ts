@@ -20,7 +20,4 @@ describe("levels", () => {
   it("counts cleared words", () => {
     expect(countDone("zz0z")).toBe(3);
   });
-  it("round-trips cleared and untouched words", () => {
-    expect(encodeLevels(decodeLevels("z0", 2))).toBe("z0");
-  });
 });

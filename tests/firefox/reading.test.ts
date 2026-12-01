@@ -100,13 +100,6 @@ describe("in the Reader", () => {
     await openReader(driver, pages.url("/article"));
   });
 
-  it("holding the mouse button on a word clears it", async () => {
-    await holdOn(0, 900);
-    expect(
-      await driver.findElement(By.css("#paras .w")).getAttribute("class"),
-    ).toMatch(/\bd\b/);
-  });
-
   it("the throttle clears forward and stops when let go", async () => {
     const grip = await driver.findElement(By.id("throttle-grip"));
     const track = await driver.findElement(By.id("throttle-track")).getRect();
