@@ -12,9 +12,11 @@ export type Firefox = firefox.Driver & {
 };
 
 // Real Firefox with the built extension installed as a temporary add-on,
-// driven through geckodriver. FIREFOX_PATH and GECKODRIVER_PATH point at
-// existing binaries; otherwise they are looked for on the PATH (and, for
-// Firefox, in macOS's Applications folder). Nothing is downloaded.
+// driven through geckodriver, always with a new empty profile unless a test
+// gives its own. FIREFOX_PATH and GECKODRIVER_PATH point at existing
+// binaries; otherwise they are looked for on the PATH, as on CI. The Firefox
+// someone browses with is never picked up from where it is installed.
+// Nothing is downloaded.
 
 const EXTENSION_DIR = resolve(process.cwd(), "dist-extension");
 /** The toolbar button Firefox makes from the add-on ID in the manifest. */
@@ -53,11 +55,7 @@ export async function startFirefox(profile?: string): Promise<Firefox> {
     ),
   ).addArguments("--allow-system-access");
   const options = new firefox.Options()
-    .setBinary(
-      binary("FIREFOX_PATH", "firefox", [
-        "/Applications/Firefox.app/Contents/MacOS/firefox",
-      ]),
-    )
+    .setBinary(binary("FIREFOX_PATH", "firefox", []))
     .addArguments("-headless");
   options.enableBidi();
   if (profile) {

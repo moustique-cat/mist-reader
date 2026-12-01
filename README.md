@@ -41,7 +41,7 @@ You need Node 22.12 or newer. CI uses the version in `.nvmrc`.
 ```
 npm install
 npm run dev      # local dev server
-npm run check    # format, lint, types, unit tests, build, size check, e2e tests
+npm run check    # format, lint, types, unit tests, build, size check, e2e tests, the extension
 ```
 
 Where things are:
@@ -49,8 +49,10 @@ Where things are:
 - `src/core`: pure logic (text splitting, progress, pacing, summaries), no browser APIs.
 - `src/storage`: saving and loading texts, progress and settings in local storage.
 - `src/ui`: the screens and their behaviour. `src/styles` holds the CSS.
-- `tests/unit`: Vitest tests for `core`, `storage` and `ui`.
+- `src/extension` and `extension/`: the Firefox extension.
+- `tests/unit`: Vitest tests for `core`, `storage`, `ui` and the extension's text taking.
 - `tests/e2e`: Playwright tests that drive the built page in Chromium. `tests/fixtures` holds data saved by the original app, to check it still opens.
+- `tests/firefox`: tests that install the built extension in Firefox and press its button.
 
 `npm run check` runs the e2e tests, which need Chromium: run `npx playwright install chromium`, or set `PW_CHROMIUM_PATH` to an existing Chromium binary.
 
@@ -67,7 +69,7 @@ npm run package:extension  # the .zip to upload to addons.mozilla.org, in web-ex
 
 To try it, open `about:debugging` in Firefox, choose "This Firefox", then "Load Temporary Add-on", and pick `dist-extension/manifest.json`.
 
-`npm run check` also lints the extension and tests it in real Firefox (`tests/firefox`), which needs Firefox 140 or newer and geckodriver. They are found on the `PATH` (and Firefox in macOS's Applications folder), or set `FIREFOX_PATH` and `GECKODRIVER_PATH`. CI keeps each build's `.zip` as an artifact. The extension's version is in `extension/public/manifest.json`, raised by hand for each release.
+`npm run check` also lints the extension and tests it in real Firefox (`tests/firefox`), which needs Firefox 140 or newer and geckodriver. They are found on the `PATH`, as on CI, or set `FIREFOX_PATH` and `GECKODRIVER_PATH`. Each test run starts Firefox with a new, empty profile. Point `FIREFOX_PATH` at a copy of Firefox kept for testing, not the one you browse with. CI keeps each build's `.zip` as an artifact. The extension's version is in `extension/public/manifest.json`, raised by hand for each release.
 
 Pushes to `main` deploy automatically.
 
