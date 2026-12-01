@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { blankProgress } from "../../../src/core/progress";
 import type { Progress, TextMeta } from "../../../src/core/types";
@@ -18,10 +16,9 @@ import {
   type ReaderUi,
 } from "../../../src/ui/reader";
 import { flush } from "../../../src/ui/saving";
+import { pageMarkup, SETTINGS } from "../helpers";
 
-const page = readFileSync(join(process.cwd(), "index.html"), "utf8");
-const bodyMarkup = new DOMParser().parseFromString(page, "text/html").body
-  .innerHTML;
+const bodyMarkup = pageMarkup();
 
 const BODY = "one two three four";
 const FULL =
@@ -55,13 +52,7 @@ beforeEach(() => {
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   document.body.innerHTML = bodyMarkup;
   store = createMemoryStore();
-  state = createAppState(store, {
-    lift: 0.6,
-    zone: "medium",
-    band: true,
-    mist: "medium",
-    clear: "hold",
-  });
+  state = createAppState(store, SETTINGS);
   ui = createReaderUi();
 });
 

@@ -2,6 +2,7 @@ import {
   expect,
   fastLift,
   longWords,
+  openText,
   holdOn,
   seedTexts,
   startReading,
@@ -26,7 +27,9 @@ test("blocked storage warns but reading works", async ({ page }) => {
   await expect(page.locator(".w.d")).toHaveCount(1);
 });
 
-test("full storage on first save", async ({ page }) => {
+test("full storage on the first save warns and reading goes on", async ({
+  page,
+}) => {
   await page.goto("./");
   await fastLift(page);
   await page.addInitScript(() => {
@@ -46,7 +49,9 @@ test("full storage on first save", async ({ page }) => {
   await expect(page.locator(".w.d")).toHaveCount(1);
 });
 
-test("missing body shows a note", async ({ page }) => {
+test("a text whose saved copy is gone shows a note and stays listed", async ({
+  page,
+}) => {
   await page.goto("./");
   await seedTexts(page, [
     { id: "gone", body: "lost one two", title: "Lost" },
@@ -55,10 +60,7 @@ test("missing body shows a note", async ({ page }) => {
   await page.evaluate(() => localStorage.removeItem("mist.v1.body.gone"));
   await page.reload();
   await expect(page.locator("#text-list li")).toHaveCount(2);
-  await page
-    .locator("#text-list li", { hasText: "Lost" })
-    .locator(".open")
-    .click();
+  await openText(page, "Lost");
   await expect(page.locator("#note")).toHaveText(
     "This text couldn’t be opened. Its saved copy may have been cleared by the browser.",
   );

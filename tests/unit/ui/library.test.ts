@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { textSummary } from "../../../src/core/summary";
 import type { Progress, TextMeta } from "../../../src/core/types";
@@ -12,12 +10,10 @@ import {
   type AppState,
 } from "../../../src/ui/app-state";
 import { createLibrary, type Library } from "../../../src/ui/library";
+import { pageMarkup, SETTINGS, tick } from "../helpers";
 
-const page = readFileSync(join(process.cwd(), "index.html"), "utf8");
-const bodyMarkup = new DOMParser().parseFromString(page, "text/html").body
-  .innerHTML;
+const bodyMarkup = pageMarkup();
 
-const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 async function microtasks(n: number): Promise<void> {
   for (let i = 0; i < n; i++) await Promise.resolve();
 }
@@ -46,13 +42,7 @@ let list: HTMLElement;
 beforeEach(async () => {
   document.body.innerHTML = bodyMarkup;
   store = createMemoryStore();
-  state = createAppState(store, {
-    lift: 0.6,
-    zone: "medium",
-    band: true,
-    mist: "medium",
-    clear: "hold",
-  });
+  state = createAppState(store, SETTINGS);
   library = createLibrary(state, () => {
     throw new Error("the reader is not part of this test");
   });

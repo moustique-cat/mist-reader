@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalStore, createMemoryStore } from "../../../src/storage";
 import type { LibraryListener, Store } from "../../../src/storage";
 import type { Progress, TextMeta } from "../../../src/core/types";
+import { tick } from "../helpers";
 
 const meta: TextMeta = {
   title: "Old",
@@ -18,7 +19,6 @@ const prog: Progress = {
   lastWord: 2,
   activeMs: 500,
 };
-const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
 describe.each<[string, () => Store]>([
   ["local", () => createLocalStore(localStorage, window)],

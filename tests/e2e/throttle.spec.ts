@@ -1,8 +1,10 @@
 import {
+  boxOf,
   expect,
   fastLift,
   holdThrottle,
   longWords,
+  openText,
   pressOn,
   readStorage,
   releaseThrottle,
@@ -54,10 +56,8 @@ test("the bar is not in the library and does not cover the end of the text", asy
   // and again when the fonts load, so scroll to the bottom until it holds.
   await expect(async () => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const end = await page.locator("#r-end").boundingBox();
-    const bar = await page.locator("#throttle").boundingBox();
-    if (!end || !bar)
-      throw new Error("the end of the text or the bar is hidden");
+    const end = await boxOf(page.locator("#r-end"));
+    const bar = await boxOf(page.locator("#throttle"));
     expect(end.y + end.height).toBeLessThanOrEqual(bar.y);
   }).toPass({ timeout: 5000 });
 });
@@ -117,7 +117,7 @@ test("cleared words survive a reload and the throttle carries on after them", as
   await releaseThrottle(page);
   const n = await page.locator(".w.d").count();
   await page.reload();
-  await page.locator("#text-list .open").click();
+  await openText(page);
   await expect(page.locator(".w.d")).toHaveCount(n);
   await holdThrottle(page, 1);
   await expect(page.locator("#paras .w").nth(n + 1)).toHaveClass(/\bd\b/);
@@ -128,7 +128,7 @@ test("the throttle skips words already clear and stops at the end", async ({
   page,
 }) => {
   await seedTexts(page, [{ id: "t1", body: longWords(6), levels: "0zz000" }]);
-  await page.locator("#text-list .open").click();
+  await openText(page);
   await holdThrottle(page, 1);
   await expect(page.locator(".w.d")).toHaveCount(6);
   await page.waitForTimeout(300); // still held at the end: nothing breaks
@@ -174,7 +174,7 @@ test("time on the throttle counts as reading with the button held on the text", 
 }) => {
   const levels = "0".repeat(20) + "z" + "0".repeat(19);
   await seedTexts(page, [{ id: "t1", body: longWords(40), levels }]);
-  await page.locator("#text-list .open").click();
+  await openText(page);
   // Held still on a clear word, the press stops counting time after four seconds.
   await pressOn(page, page.locator("#paras .w").nth(20), 4300);
   await page.keyboard.down("ArrowRight");

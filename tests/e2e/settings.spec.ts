@@ -1,10 +1,16 @@
-import { expect, readStorage, startReading, test } from "./helpers";
+import {
+  expect,
+  readStorage,
+  startReading,
+  storeSetting,
+  test,
+} from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
-test("defaults", async ({ page }) => {
+test("the Adjust panel starts at the default settings", async ({ page }) => {
   await startReading(page, "one two three");
   await page.getByRole("button", { name: "Adjust" }).click();
   await expect(page.locator("#mist-medium")).toHaveAttribute(
@@ -35,7 +41,7 @@ test("defaults", async ({ page }) => {
   await expect(page.locator("#mist-box")).toHaveAttribute("data-clear", "hold");
 });
 
-test("settings persist", async ({ page }) => {
+test("settings are kept after a reload", async ({ page }) => {
   await startReading(page, "one two three");
   await page.getByRole("button", { name: "Adjust" }).click();
   await page.locator("#mist-heavy").click();
@@ -92,7 +98,6 @@ test("the mist setting changes how much the words are blurred", async ({
 test("a stored setting that isn't valid falls back to its default", async ({
   page,
 }) => {
-  await page.evaluate(() => localStorage.setItem("mist.set.lift", "7"));
-  await page.reload();
+  await storeSetting(page, "lift", "7");
   await expect(page.locator("#lift-v")).toHaveText("0.6 s");
 });

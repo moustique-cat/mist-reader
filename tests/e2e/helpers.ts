@@ -33,14 +33,41 @@ export async function startReading(page: Page, text: string): Promise<void> {
   await page.getByRole("button", { name: "Start reading" }).click();
 }
 
+/** Opens the Text with this title from the Library, or the first one. */
+export async function openText(page: Page, title?: string): Promise<void> {
+  const item = title
+    ? page.locator("#text-list li", { hasText: title })
+    : page.locator("#text-list li").first();
+  await item.locator(".open").click();
+}
+
+export async function backToLibrary(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "← Your texts" }).click();
+}
+
+/** Puts the mist back over the open Text, from the Adjust panel. */
+export async function startOver(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Adjust" }).click();
+  await page.locator("#reset-btn").click();
+  await page.locator("#reset-yes").click();
+}
+
+/** The element's box on screen; fails the test if it isn't showing. */
+export async function boxOf(
+  element: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
+  const box = await element.boundingBox();
+  if (!box) throw new Error("the element is not visible");
+  return box;
+}
+
 /** Press the mouse button on the word and keep it down for `ms`. */
 export async function pressOn(
   page: Page,
   word: Locator,
   ms: number,
 ): Promise<void> {
-  const box = await word.boundingBox();
-  if (!box) throw new Error("word is not visible");
+  const box = await boxOf(word);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(ms);
@@ -62,8 +89,7 @@ export async function restOn(
   word: Locator,
   ms: number,
 ): Promise<void> {
-  const box = await word.boundingBox();
-  if (!box) throw new Error("word is not visible");
+  const box = await boxOf(word);
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
   await page.mouse.move(x - 5, y);
@@ -71,15 +97,27 @@ export async function restOn(
   await page.waitForTimeout(ms);
 }
 
-/** Switch to clearing by hovering, as the Adjust panel's setting would. */
-export async function clearByHover(page: Page): Promise<void> {
-  await page.evaluate(() => localStorage.setItem("mist.set.clear", "hover"));
+/** Saves a setting as the Adjust panel would, then reloads so it applies. */
+export async function storeSetting(
+  page: Page,
+  key: "lift" | "clear",
+  value: string,
+): Promise<void> {
+  await page.evaluate(
+    ([k, v]) => localStorage.setItem(`mist.set.${k}`, v),
+    [key, value],
+  );
   await page.reload();
 }
 
+/** Switch to clearing by hovering, as the Adjust panel's setting would. */
+export async function clearByHover(page: Page): Promise<void> {
+  await storeSetting(page, "clear", "hover");
+}
+
+/** The shortest lift time, so a word clears in 0.2 s. */
 export async function fastLift(page: Page): Promise<void> {
-  await page.evaluate(() => localStorage.setItem("mist.set.lift", "0.2"));
-  await page.reload();
+  await storeSetting(page, "lift", "0.2");
 }
 
 export async function readStorage(page: Page): Promise<Record<string, string>> {
@@ -92,6 +130,18 @@ export async function readStorage(page: Page): Promise<Record<string, string>> {
     }
     return out;
   });
+}
+
+/** The saved Progress of the only Text in storage. */
+export async function savedProgress(
+  page: Page,
+): Promise<Record<string, unknown>> {
+  const storage = await readStorage(page);
+  const keys = Object.keys(storage).filter((k) =>
+    k.startsWith("mist.v1.prog."),
+  );
+  expect(keys).toHaveLength(1);
+  return JSON.parse(storage[keys[0]]);
 }
 
 export async function seedTexts(
@@ -141,6 +191,22 @@ export async function seedTexts(
   await page.reload();
 }
 
+/** Two short Texts, "Alpha" (id a) and "Beta" (id b), listed in the Library. */
+export async function seedAlphaAndBeta(page: Page): Promise<void> {
+  await seedTexts(page, [
+    { id: "a", body: "alpha one two", title: "Alpha" },
+    { id: "b", body: "beta three four", title: "Beta" },
+  ]);
+  await expect(page.locator("#text-list li")).toHaveCount(2);
+}
+
+/** Deletes the Text with this title from the Library, confirming. */
+export async function deleteText(page: Page, title: string): Promise<void> {
+  const item = page.locator("#text-list li", { hasText: title });
+  await item.getByRole("button", { name: `Delete ${title}` }).click();
+  await item.getByRole("button", { name: "Delete", exact: true }).click();
+}
+
 const LONG_WORD = "internationalisation";
 
 /** n copies of a 20-letter word, so one `holdOn` clears exactly one word. */
@@ -153,9 +219,8 @@ export async function holdThrottle(
   page: Page,
   fraction: number,
 ): Promise<void> {
-  const grip = await page.locator("#throttle-grip").boundingBox();
-  const track = await page.locator("#throttle-track").boundingBox();
-  if (!grip || !track) throw new Error("the throttle is not visible");
+  const grip = await boxOf(page.locator("#throttle-grip"));
+  const track = await boxOf(page.locator("#throttle-track"));
   const y = grip.y + grip.height / 2;
   const x0 = grip.x + grip.width / 2;
   await page.mouse.move(x0, y);
