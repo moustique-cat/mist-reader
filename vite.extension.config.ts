@@ -34,6 +34,20 @@ function sharedReader(): Plugin {
   };
 }
 
+/** Ships the licence inside the extension, so its terms travel with it. */
+function licenseFile(): Plugin {
+  return {
+    name: "mist-license",
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "LICENSE",
+        source: readFileSync(new URL("LICENSE", import.meta.url), "utf8"),
+      });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) =>
   mode === "extract"
     ? {
@@ -55,7 +69,7 @@ export default defineConfig(({ mode }) =>
       }
     : {
         root: "extension",
-        plugins: [sharedReader()],
+        plugins: [sharedReader(), licenseFile()],
         build: {
           outDir: "../dist-extension",
           emptyOutDir: true,
