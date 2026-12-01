@@ -27,8 +27,8 @@ export interface ReaderUi {
   title: HTMLInputElement;
   /** `#r-note`. */
   note: HTMLElement;
-  /** The library's `#note`, repeated in the reader when nothing can be saved. */
-  libraryNote: HTMLElement;
+  /** The library's `#note`, repeated in the reader when nothing can be saved; a page without a library has none. */
+  libraryNote: HTMLElement | null;
   undo: UndoBar;
   /** `#throttle`, the bar, and the grip that is dragged along it. */
   throttle: HTMLElement;
@@ -45,7 +45,7 @@ export function createReaderUi(): ReaderUi {
     bar: byId("r-bar"),
     title: byId<HTMLInputElement>("title-input"),
     note: byId("r-note"),
-    libraryNote: byId("note"),
+    libraryNote: document.getElementById("note"),
     undo: new UndoBar(
       byId("r-undo"),
       byId("r-undo-msg"),
