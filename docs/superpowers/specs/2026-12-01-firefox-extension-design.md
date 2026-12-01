@@ -313,6 +313,10 @@ checking on many pages quickly:
 
 ## Delivery
 
+- Starts after the review of the existing tests
+  ([issue 10](https://github.com/moustique-cat/mist-reader/issues/10)) is
+  merged. The extension changes shared Reader code, and the web app's tests,
+  trimmed and reliable, are what show those changes break nothing.
 - Branch `firefox-extension` from `main`, one pull request, in reviewable
   commits: shared Reader markup and the small shared-code changes first
   (web app tests still pass unchanged), then the extension, then tests and
