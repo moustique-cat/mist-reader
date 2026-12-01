@@ -4,3 +4,5 @@ playwright-report
 test-results
 .superpowers
 tests/fixtures/*.json
+dist-extension
+web-ext-artifacts
