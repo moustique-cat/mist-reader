@@ -55,10 +55,14 @@ test("delete and undo", async ({ page }) => {
   await expect(page.locator("#text-list li")).toHaveCount(2);
 });
 
-test("delete can be cancelled", async ({ page }) => {
+test("delete asks first and can be cancelled", async ({ page }) => {
   await seedTwo(page);
   const alpha = page.locator("#text-list li", { hasText: "Alpha" });
   await alpha.getByRole("button", { name: "Delete Alpha" }).click();
+  await expect(alpha).toContainText("Delete this text?");
+  await expect(alpha.getByRole("button", { name: "Delete Alpha" })).toHaveCount(
+    0,
+  );
   await alpha.getByRole("button", { name: "Cancel" }).click();
   await expect(page.locator("#text-list li")).toHaveCount(2);
   await expect(page.locator("#undo-bar")).toBeHidden();

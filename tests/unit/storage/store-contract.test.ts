@@ -63,19 +63,12 @@ describe.each<[string, () => Store]>([
   });
 
   it("readBody rejects a stored body that is not a string", async () => {
-    await store.createText(
-      "a",
-      meta,
-      { not: "text" } as unknown as string,
-      prog,
-    );
-    await store.createText("b", meta, 5 as unknown as string, prog);
-    await expect(store.readBody("a")).rejects.toMatchObject({
-      code: "missing",
-    });
-    await expect(store.readBody("b")).rejects.toMatchObject({
-      code: "missing",
-    });
+    for (const body of [{ words: 3 }, [], 7]) {
+      await store.createText("a", meta, body as unknown as string, prog);
+      await expect(store.readBody("a")).rejects.toMatchObject({
+        code: "missing",
+      });
+    }
   });
 
   it("updateMeta keeps the other fields", async () => {

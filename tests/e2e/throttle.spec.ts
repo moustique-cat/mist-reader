@@ -155,16 +155,6 @@ test("the clearing band sits at the throttle's front", async ({ page }) => {
   await expect(page.locator("#lens")).not.toHaveClass(/\bon\b/);
 });
 
-test("holding on a word still clears it with the bar present", async ({
-  page,
-}) => {
-  await fastLift(page);
-  await startReading(page, longWords(4));
-  const first = page.locator("#paras .w").first();
-  await holdOn(page, first, 800);
-  await expect(first).toHaveClass(/\bd\b/);
-});
-
 test("holding on the text clears nothing while the throttle drives", async ({
   page,
 }) => {

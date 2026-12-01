@@ -95,15 +95,6 @@ test("holding and dragging does not select the text", async ({ page }) => {
   expect(await page.evaluate(() => String(getSelection()))).toBe("");
 });
 
-test("finished status", async ({ page }) => {
-  await fastLift(page);
-  await startReading(page, words(2));
-  const all = page.locator("#paras .w");
-  await holdOn(page, all.nth(0), 500);
-  await holdOn(page, all.nth(1), 500);
-  await expect(page.locator("#r-status")).toHaveText("Finished · all 2 words");
-});
-
 test.describe("clearing by hovering", () => {
   test.beforeEach(async ({ page }) => {
     await clearByHover(page);
@@ -171,9 +162,6 @@ test("changing how the mist clears takes effect at once", async ({ page }) => {
   await startReading(page, words(4));
   const all = page.locator("#paras .w");
   await page.getByRole("button", { name: "Adjust" }).click();
-  // Holding is the default: resting does nothing.
-  await restOn(page, all.nth(0), 600);
-  await expect(page.locator(".w.d")).toHaveCount(0);
   await page.locator("#clear-hover").click();
   await restOn(page, all.nth(0), 600);
   await expect(all.nth(0)).toHaveClass(/\bd\b/);

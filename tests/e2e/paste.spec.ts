@@ -4,6 +4,16 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
+test("the library opens with an empty paste box", async ({ page }) => {
+  await expect(
+    page.getByRole("heading", { name: "Mist Reader" }),
+  ).toBeVisible();
+  await expect(page.locator("#paste-size")).toHaveText("Nothing pasted yet");
+  await expect(
+    page.getByRole("button", { name: "Start reading" }),
+  ).toBeDisabled();
+});
+
 test("pasting shows word count and reading time", async ({ page }) => {
   await pasteText(page, "one two three");
   await expect(page.locator("#paste-size")).toHaveText(

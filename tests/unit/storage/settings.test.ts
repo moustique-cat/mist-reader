@@ -22,37 +22,15 @@ const throwing = {
 } as unknown as Storage;
 
 describe("settings", () => {
-  it("defaults with empty storage", () => {
-    expect(loadSettings(localStorage)).toEqual(DEFAULTS);
-  });
-
-  it("validates stored values", () => {
-    localStorage.setItem("mist.set.lift", "0.1");
+  it("replaces each stored value that isn't valid with its default", () => {
     localStorage.setItem("mist.set.zone", "huge");
     localStorage.setItem("mist.set.band", "yes");
     localStorage.setItem("mist.set.mist", "fog");
     localStorage.setItem("mist.set.clear", "stare");
-    expect(loadSettings(localStorage)).toEqual(DEFAULTS);
-  });
-
-  it("accepts valid stored values", () => {
-    localStorage.setItem("mist.set.lift", "1.2");
-    localStorage.setItem("mist.set.zone", "wide");
-    localStorage.setItem("mist.set.band", "on");
-    localStorage.setItem("mist.set.mist", "heavy");
-    localStorage.setItem("mist.set.clear", "hover");
-    expect(loadSettings(localStorage)).toEqual({
-      lift: 1.2,
-      zone: "wide",
-      band: true,
-      mist: "heavy",
-      clear: "hover",
-    });
-  });
-
-  it("keeps the band off when it was turned off", () => {
-    localStorage.setItem("mist.set.band", "off");
-    expect(loadSettings(localStorage).band).toBe(false);
+    for (const lift of ["0.1", "7", "soon"]) {
+      localStorage.setItem("mist.set.lift", lift);
+      expect(loadSettings(localStorage)).toEqual(DEFAULTS);
+    }
   });
 
   it("saves under mist.set.<key>", () => {

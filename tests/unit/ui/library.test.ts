@@ -128,24 +128,6 @@ describe("library", () => {
     );
   });
 
-  it("delete asks first", () => {
-    const item = list.querySelector(".item") as HTMLElement;
-    const del = item.querySelector<HTMLButtonElement>(
-      'button[aria-label="Delete Newer text"]',
-    )!;
-    del.click();
-    const shown = list.querySelector(".item") as HTMLElement;
-    const confirm = shown.querySelector(".confirm") as HTMLElement;
-    expect(confirm.querySelector("span")!.textContent).toBe(
-      "Delete this text?",
-    );
-    expect(
-      [...confirm.querySelectorAll("button")].map((b) => b.textContent),
-    ).toEqual(["Delete", "Cancel"]);
-    expect(shown.querySelector('button[aria-label^="Delete "]')).toBeNull();
-    expect(state.texts.has("new")).toBe(true);
-  });
-
   it("hiding drops a pending delete and the undo bar", async () => {
     const undoBar = document.getElementById("undo-bar") as HTMLElement;
     list
