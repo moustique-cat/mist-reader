@@ -22,6 +22,14 @@ Texts and progress are saved in your browser's local storage, on this computer o
 
 Browser storage can be wiped: by clearing site data, in a private window, and Safari may remove it if you don't open the page for about a week. To guard against that, use **Back up to a file** at the bottom of the page. **Restore from a backup** brings texts back, and never lowers progress you've made since.
 
+## Firefox extension
+
+The Mist Reader extension for Firefox reads the web page you're on without copying and pasting it. Press its button on the toolbar, and the tab shows the page's article in the same Reader, fully misted, the way Firefox's Reader View opens a page. If you've selected text, that's what you read instead. The back button, Esc or the toolbar button take you back to the page where you were.
+
+The page is read only when you press the button, and nothing is sent anywhere. Nothing from reading is kept either: each time the Reader opens, the text starts fully misted. Only your settings are remembered, apart from the web app's. Firefox doesn't let extensions read its own pages, addons.mozilla.org or PDFs.
+
+It needs Firefox 140 or newer on a computer. The listing on addons.mozilla.org will be linked here once it's published.
+
 ## Browser support
 
 Chrome and Edge 111+, Safari 16.2+, Firefox 113+. Holding and hovering both need a mouse or trackpad; on a touch screen, use the throttle.
@@ -45,6 +53,21 @@ Where things are:
 - `tests/e2e`: Playwright tests that drive the built page in Chromium. `tests/fixtures` holds data saved by the original app, to check it still opens.
 
 `npm run check` runs the e2e tests, which need Chromium: run `npx playwright install chromium`, or set `PW_CHROMIUM_PATH` to an existing Chromium binary.
+
+### Building the Firefox extension
+
+The extension shares the web app's Reader. Its manifest and pages are in `extension/`, its code in `src/extension/`.
+
+```
+nvm use                    # the Node version in .nvmrc
+npm ci
+npm run build:extension    # builds it into dist-extension/
+npm run package:extension  # the .zip to upload to addons.mozilla.org, in web-ext-artifacts/
+```
+
+To try it, open `about:debugging` in Firefox, choose "This Firefox", then "Load Temporary Add-on", and pick `dist-extension/manifest.json`.
+
+`npm run check` also lints the extension and tests it in real Firefox (`tests/firefox`), which needs Firefox 140 or newer and geckodriver. They are found on the `PATH` (and Firefox in macOS's Applications folder), or set `FIREFOX_PATH` and `GECKODRIVER_PATH`. CI keeps each build's `.zip` as an artifact. The extension's version is in `extension/public/manifest.json`, raised by hand for each release.
 
 Pushes to `main` deploy automatically.
 
