@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
-test("start over and undo @reader", async ({ page }) => {
+test("start over and undo", async ({ page }) => {
   await fastLift(page);
   await startReading(page, longWords(10));
   const all = page.locator("#paras .w");
@@ -44,7 +44,7 @@ async function seedTwo(page: import("@playwright/test").Page): Promise<void> {
   await expect(page.locator("#text-list li")).toHaveCount(2);
 }
 
-test("delete and undo @library", async ({ page }) => {
+test("delete and undo", async ({ page }) => {
   await seedTwo(page);
   const alpha = page.locator("#text-list li", { hasText: "Alpha" });
   await alpha.getByRole("button", { name: "Delete Alpha" }).click();
@@ -55,7 +55,7 @@ test("delete and undo @library", async ({ page }) => {
   await expect(page.locator("#text-list li")).toHaveCount(2);
 });
 
-test("delete can be cancelled @library", async ({ page }) => {
+test("delete can be cancelled", async ({ page }) => {
   await seedTwo(page);
   const alpha = page.locator("#text-list li", { hasText: "Alpha" });
   await alpha.getByRole("button", { name: "Delete Alpha" }).click();

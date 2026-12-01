@@ -8,7 +8,7 @@ import {
   test,
 } from "./helpers";
 
-test("blocked storage warns but reading works @reader", async ({ page }) => {
+test("blocked storage warns but reading works", async ({ page }) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = function () {
       throw new DOMException("blocked", "SecurityError");
@@ -26,7 +26,7 @@ test("blocked storage warns but reading works @reader", async ({ page }) => {
   await expect(page.locator(".w.d")).toHaveCount(1);
 });
 
-test("full storage on first save @reader", async ({ page }) => {
+test("full storage on first save", async ({ page }) => {
   await page.goto("./");
   await fastLift(page);
   await page.addInitScript(() => {
@@ -46,7 +46,7 @@ test("full storage on first save @reader", async ({ page }) => {
   await expect(page.locator(".w.d")).toHaveCount(1);
 });
 
-test("missing body shows a note @library", async ({ page }) => {
+test("missing body shows a note", async ({ page }) => {
   await page.goto("./");
   await seedTexts(page, [
     { id: "gone", body: "lost one two", title: "Lost" },
@@ -66,7 +66,7 @@ test("missing body shows a note @library", async ({ page }) => {
   await expect(page.locator("#text-list li")).toHaveCount(2);
 });
 
-test("corrupt body shows a note @library", async ({ page }) => {
+test("corrupt body shows a note", async ({ page }) => {
   await page.goto("./");
   await seedTexts(page, [
     { id: "bad", body: "bad one two", title: "Bad" },

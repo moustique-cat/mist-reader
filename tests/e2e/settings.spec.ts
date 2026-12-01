@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
-test("defaults @reader", async ({ page }) => {
+test("defaults", async ({ page }) => {
   await startReading(page, "one two three");
   await page.getByRole("button", { name: "Adjust" }).click();
   await expect(page.locator("#mist-medium")).toHaveAttribute(
@@ -35,7 +35,7 @@ test("defaults @reader", async ({ page }) => {
   await expect(page.locator("#mist-box")).toHaveAttribute("data-clear", "hold");
 });
 
-test("settings persist @reader", async ({ page }) => {
+test("settings persist", async ({ page }) => {
   await startReading(page, "one two three");
   await page.getByRole("button", { name: "Adjust" }).click();
   await page.locator("#mist-heavy").click();
@@ -74,7 +74,7 @@ test("settings persist @reader", async ({ page }) => {
   expect(storage["mist.set.band"]).toBe("on");
 });
 
-test("the mist setting changes how much the words are blurred @reader", async ({
+test("the mist setting changes how much the words are blurred", async ({
   page,
 }) => {
   await startReading(page, "one two three");
@@ -89,7 +89,7 @@ test("the mist setting changes how much the words are blurred @reader", async ({
   expect(await blur()).toBe("5px");
 });
 
-test("invalid stored settings fall back @reader", async ({ page }) => {
+test("invalid stored settings fall back", async ({ page }) => {
   await page.evaluate(() => {
     localStorage.setItem("mist.set.lift", "7");
     localStorage.setItem("mist.set.zone", "huge");

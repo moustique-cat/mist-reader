@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
-test("pasting shows word count and reading time @library", async ({ page }) => {
+test("pasting shows word count and reading time", async ({ page }) => {
   await pasteText(page, "one two three");
   await expect(page.locator("#paste-size")).toHaveText(
     "3 words · under a minute",
@@ -14,14 +14,14 @@ test("pasting shows word count and reading time @library", async ({ page }) => {
   ).toBeEnabled();
 });
 
-test("single word uses singular @library", async ({ page }) => {
+test("single word uses singular", async ({ page }) => {
   await pasteText(page, "hello");
   await expect(page.locator("#paste-size")).toHaveText(
     "1 word · under a minute",
   );
 });
 
-test("paste anywhere fills the box @library", async ({ page }) => {
+test("paste anywhere fills the box", async ({ page }) => {
   await page.evaluate(() => {
     const data = new DataTransfer();
     data.setData("text/plain", "a b");
@@ -36,14 +36,14 @@ test("paste anywhere fills the box @library", async ({ page }) => {
   await expect(page.locator("#paste-box")).toHaveValue("a b");
 });
 
-test("Ctrl+Enter starts reading @reader", async ({ page }) => {
+test("Ctrl+Enter starts reading", async ({ page }) => {
   await pasteText(page, "one two three");
   await page.locator("#paste-box").press("Control+Enter");
   await expect(page.locator("#reader")).toBeVisible();
   await expect(page.locator("#paras .w")).toHaveCount(3);
 });
 
-test("sample passage opens the fog text @reader", async ({ page }) => {
+test("sample passage opens the fog text", async ({ page }) => {
   await page.getByRole("button", { name: "Try a sample passage" }).click();
   await expect(page.locator("#title-input")).toHaveValue("How fog forms");
 });

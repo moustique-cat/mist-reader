@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
-test("the grip follows a drag and springs back on release @throttle", async ({
+test("the grip follows a drag and springs back on release", async ({
   page,
 }) => {
   await startReading(page, longWords(40));
@@ -32,7 +32,7 @@ test("the grip follows a drag and springs back on release @throttle", async ({
   await expect(grip).toHaveAttribute("aria-valuenow", "0");
 });
 
-test("the grip springs back when released far from the bar @throttle", async ({
+test("the grip springs back when released far from the bar", async ({
   page,
 }) => {
   await startReading(page, longWords(40));
@@ -45,7 +45,7 @@ test("the grip springs back when released far from the bar @throttle", async ({
   );
 });
 
-test("the bar is not in the library and does not cover the end of the text @throttle", async ({
+test("the bar is not in the library and does not cover the end of the text", async ({
   page,
 }) => {
   await expect(page.locator("#throttle")).toBeHidden();
@@ -62,7 +62,7 @@ test("the bar is not in the library and does not cover the end of the text @thro
   }).toPass({ timeout: 5000 });
 });
 
-test("holding the right arrow presses the throttle, but not in the title @throttle", async ({
+test("holding the right arrow presses the throttle, but not in the title", async ({
   page,
 }) => {
   await startReading(page, longWords(40));
@@ -79,7 +79,7 @@ test("holding the right arrow presses the throttle, but not in the title @thrott
   await expect(grip).toHaveAttribute("aria-valuetext", "Stopped");
 });
 
-test("holding the grip clears words in order from the start @throttle", async ({
+test("holding the grip clears words in order from the start", async ({
   page,
 }) => {
   await startReading(page, longWords(60));
@@ -97,7 +97,7 @@ test("holding the grip clears words in order from the start @throttle", async ({
   );
 });
 
-test("releasing stops the clearing @throttle", async ({ page }) => {
+test("releasing stops the clearing", async ({ page }) => {
   await startReading(page, longWords(200));
   await holdThrottle(page, 1);
   await expect(page.locator(".w.d").nth(2)).toBeVisible();
@@ -108,7 +108,7 @@ test("releasing stops the clearing @throttle", async ({ page }) => {
   await expect(page.locator(".w.d")).toHaveCount(n);
 });
 
-test("cleared words survive a reload and the throttle carries on after them @throttle", async ({
+test("cleared words survive a reload and the throttle carries on after them", async ({
   page,
 }) => {
   await startReading(page, longWords(60));
@@ -124,7 +124,7 @@ test("cleared words survive a reload and the throttle carries on after them @thr
   await releaseThrottle(page);
 });
 
-test("the throttle skips words already clear and stops at the end @throttle", async ({
+test("the throttle skips words already clear and stops at the end", async ({
   page,
 }) => {
   await seedTexts(page, [{ id: "t1", body: longWords(6), levels: "0zz000" }]);
@@ -136,7 +136,7 @@ test("the throttle skips words already clear and stops at the end @throttle", as
   await expect(page.locator("#r-status")).toHaveText("Finished · all 6 words");
 });
 
-test("the page follows the clearing front @throttle", async ({ page }) => {
+test("the page follows the clearing front", async ({ page }) => {
   await startReading(page, longWords(1500));
   await holdThrottle(page, 1);
   await expect
@@ -145,9 +145,7 @@ test("the page follows the clearing front @throttle", async ({ page }) => {
   await releaseThrottle(page);
 });
 
-test("the clearing band sits at the throttle's front @throttle", async ({
-  page,
-}) => {
+test("the clearing band sits at the throttle's front", async ({ page }) => {
   await startReading(page, longWords(60));
   await page.getByRole("button", { name: "Adjust" }).click();
   await page.locator("#band-on").click();
@@ -157,7 +155,7 @@ test("the clearing band sits at the throttle's front @throttle", async ({
   await expect(page.locator("#lens")).not.toHaveClass(/\bon\b/);
 });
 
-test("holding on a word still clears it with the bar present @throttle", async ({
+test("holding on a word still clears it with the bar present", async ({
   page,
 }) => {
   await fastLift(page);
@@ -167,7 +165,7 @@ test("holding on a word still clears it with the bar present @throttle", async (
   await expect(first).toHaveClass(/\bd\b/);
 });
 
-test("holding on the text clears nothing while the throttle drives @throttle", async ({
+test("holding on the text clears nothing while the throttle drives", async ({
   page,
 }) => {
   await fastLift(page);
@@ -181,7 +179,7 @@ test("holding on the text clears nothing while the throttle drives @throttle", a
   await page.keyboard.up("ArrowRight");
 });
 
-test("time on the throttle counts as reading with the button held on the text @throttle", async ({
+test("time on the throttle counts as reading with the button held on the text", async ({
   page,
 }) => {
   const levels = "0".repeat(20) + "z" + "0".repeat(19);

@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
-test("holding the button on a word clears it @reader", async ({ page }) => {
+test("holding the button on a word clears it", async ({ page }) => {
   await fastLift(page);
   await startReading(page, words(4));
   const first = page.locator("#paras .w").first();
@@ -26,9 +26,7 @@ test("holding the button on a word clears it @reader", async ({ page }) => {
   await expect(page.locator("#r-status")).toHaveText(/^1 of 4 words/);
 });
 
-test("resting the cursor on a word clears nothing @reader", async ({
-  page,
-}) => {
+test("resting the cursor on a word clears nothing", async ({ page }) => {
   await fastLift(page);
   await startReading(page, words(4));
   const box = await page.locator("#paras .w").first().boundingBox();
@@ -42,7 +40,7 @@ test("resting the cursor on a word clears nothing @reader", async ({
   await expect(page.locator("#r-status")).toHaveText(/^0 of 4 words/);
 });
 
-test("letting go stops the clearing @reader", async ({ page }) => {
+test("letting go stops the clearing", async ({ page }) => {
   // The default lift is 0.6 s, so a short press leaves the word part-way.
   await startReading(page, words(4));
   const first = page.locator("#paras .w").first();
@@ -55,7 +53,7 @@ test("letting go stops the clearing @reader", async ({ page }) => {
   await expect(first).toHaveClass(/\bd\b/);
 });
 
-test("the clearing follows the cursor while the button is held @reader", async ({
+test("the clearing follows the cursor while the button is held", async ({
   page,
 }) => {
   await fastLift(page);
@@ -72,9 +70,7 @@ test("the clearing follows the cursor while the button is held @reader", async (
   await expect(page.locator(".w.d")).toHaveCount(2);
 });
 
-test("a quick sweep with the button held clears nothing @reader", async ({
-  page,
-}) => {
+test("a quick sweep with the button held clears nothing", async ({ page }) => {
   await startReading(page, words(40));
   const box = await page.locator("#paras .w").first().boundingBox();
   if (!box) throw new Error("word is not visible");
@@ -87,9 +83,7 @@ test("a quick sweep with the button held clears nothing @reader", async ({
   await expect(page.locator(".w.d")).toHaveCount(0);
 });
 
-test("holding and dragging does not select the text @reader", async ({
-  page,
-}) => {
+test("holding and dragging does not select the text", async ({ page }) => {
   await startReading(page, words(40));
   const box = await page.locator("#paras .w").first().boundingBox();
   if (!box) throw new Error("word is not visible");
@@ -101,7 +95,7 @@ test("holding and dragging does not select the text @reader", async ({
   expect(await page.evaluate(() => String(getSelection()))).toBe("");
 });
 
-test("finished status @reader", async ({ page }) => {
+test("finished status", async ({ page }) => {
   await fastLift(page);
   await startReading(page, words(2));
   const all = page.locator("#paras .w");
@@ -115,7 +109,7 @@ test.describe("clearing by hovering", () => {
     await clearByHover(page);
   });
 
-  test("resting on a word clears it @reader", async ({ page }) => {
+  test("resting on a word clears it", async ({ page }) => {
     await fastLift(page);
     await startReading(page, words(4));
     const first = page.locator("#paras .w").first();
@@ -124,7 +118,7 @@ test.describe("clearing by hovering", () => {
     await expect(page.locator("#r-status")).toHaveText(/^1 of 4 words/);
   });
 
-  test("a quick sweep clears nothing @reader", async ({ page }) => {
+  test("a quick sweep clears nothing", async ({ page }) => {
     await startReading(page, words(40));
     const box = await page.locator("#paras .w").first().boundingBox();
     if (!box) throw new Error("word is not visible");
@@ -136,7 +130,7 @@ test.describe("clearing by hovering", () => {
     await expect(page.locator(".w.d")).toHaveCount(0);
   });
 
-  test("nothing clears before the pointer moves @reader", async ({ page }) => {
+  test("nothing clears before the pointer moves", async ({ page }) => {
     await fastLift(page);
     await pasteText(page, words(10));
     // Park the pointer where the text will appear, then open without moving it.
@@ -159,7 +153,7 @@ test.describe("clearing by hovering", () => {
     await expect(page.locator(".w.d")).toHaveCount(0);
   });
 
-  test("the text can be selected @reader", async ({ page }) => {
+  test("the text can be selected", async ({ page }) => {
     await startReading(page, words(40));
     const box = await page.locator("#paras .w").first().boundingBox();
     if (!box) throw new Error("word is not visible");
@@ -172,9 +166,7 @@ test.describe("clearing by hovering", () => {
   });
 });
 
-test("changing how the mist clears takes effect at once @reader", async ({
-  page,
-}) => {
+test("changing how the mist clears takes effect at once", async ({ page }) => {
   await fastLift(page);
   await startReading(page, words(4));
   const all = page.locator("#paras .w");

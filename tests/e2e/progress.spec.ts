@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
   await fastLift(page);
 });
 
-test("progress survives a reload @reader", async ({ page }) => {
+test("progress survives a reload", async ({ page }) => {
   await startReading(page, words(10));
   const all = page.locator("#paras .w");
   await holdOn(page, all.nth(0), 500);
@@ -31,9 +31,7 @@ test("progress survives a reload @reader", async ({ page }) => {
   await expect(page.getByText("You stopped here")).toHaveCount(0);
 });
 
-test("closing right after clearing keeps progress @reader", async ({
-  page,
-}) => {
+test("closing right after clearing keeps progress", async ({ page }) => {
   await startReading(page, words(10));
   // The button stays down, so letting go does not save. Reload well inside
   // the 1 s save timer: only the pagehide flush can save.
@@ -45,7 +43,7 @@ test("closing right after clearing keeps progress @reader", async ({
   expect(JSON.parse(storage[key as string]).levels.startsWith("z")).toBe(true);
 });
 
-test("saved progress has the documented shape @reader", async ({ page }) => {
+test("saved progress has the documented shape", async ({ page }) => {
   await startReading(page, words(10));
   await holdOn(page, page.locator("#paras .w").first(), 500);
   await page.getByRole("button", { name: "← Your texts" }).click();

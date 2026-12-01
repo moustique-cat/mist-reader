@@ -43,7 +43,7 @@ async function restore(page: Page, content: string): Promise<void> {
   });
 }
 
-test("backup downloads the documented file @library", async ({ page }) => {
+test("backup downloads the documented file", async ({ page }) => {
   await seedTwo(page);
   const { name, text } = await backUp(page);
   expect(name).toMatch(/^mist-reader-backup-\d{4}-\d{2}-\d{2}\.json$/);
@@ -62,7 +62,7 @@ test("backup downloads the documented file @library", async ({ page }) => {
   );
 });
 
-test("restore never lowers progress @reader", async ({ page }) => {
+test("restore never lowers progress", async ({ page }) => {
   await fastLift(page);
   await startReading(page, longWords(10));
   const all = page.locator("#paras .w");
@@ -82,7 +82,7 @@ test("restore never lowers progress @reader", async ({ page }) => {
   await expect(page.locator(".w.d")).toHaveCount(3);
 });
 
-test("restore adds missing texts @library", async ({ page }) => {
+test("restore adds missing texts", async ({ page }) => {
   await seedTexts(page, [{ id: "a", body: "alpha one two", title: "Alpha" }]);
   await expect(page.locator("#text-list li")).toHaveCount(1);
   const { text } = await backUp(page);
@@ -95,7 +95,7 @@ test("restore adds missing texts @library", async ({ page }) => {
   await expect(page.locator("#text-list li")).toHaveCount(1);
 });
 
-test("restore ignores malformed progress @library", async ({ page }) => {
+test("restore ignores malformed progress", async ({ page }) => {
   await seedTexts(page, [
     { id: "a", body: "alpha one two", title: "Alpha", levels: "zz0" },
   ]);
@@ -143,21 +143,21 @@ test("restore ignores malformed progress @library", async ({ page }) => {
 });
 
 test.describe("malformed backups", () => {
-  test("not JSON @library", async ({ page }) => {
+  test("not JSON", async ({ page }) => {
     await restore(page, "not json");
     await expect(page.locator("#keep-msg")).toHaveText(
       "That file isn’t a Mist Reader backup.",
     );
   });
 
-  test("wrong app @library", async ({ page }) => {
+  test("wrong app", async ({ page }) => {
     await restore(page, '{"app":"other","texts":[]}');
     await expect(page.locator("#keep-msg")).toHaveText(
       "That file isn’t a Mist Reader backup.",
     );
   });
 
-  test("unreadable items are skipped @library", async ({ page }) => {
+  test("unreadable items are skipped", async ({ page }) => {
     const meta = (tokenizer: number) => ({
       title: "T",
       wordCount: 2,

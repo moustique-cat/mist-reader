@@ -30,7 +30,7 @@ async function loadFixture(page: Page): Promise<void> {
   await page.reload();
 }
 
-test("legacy texts list with titles and counts @library", async ({ page }) => {
+test("legacy texts list with titles and counts", async ({ page }) => {
   expect(ids).toHaveLength(2);
   await loadFixture(page);
   await expect(page.locator("#text-list li")).toHaveCount(ids.length);
@@ -44,7 +44,7 @@ test("legacy texts list with titles and counts @library", async ({ page }) => {
   }
 });
 
-test("legacy progress and settings load @reader", async ({ page }) => {
+test("legacy progress and settings load", async ({ page }) => {
   await loadFixture(page);
   for (const id of ids) {
     const prog = progOf(id);
@@ -77,7 +77,7 @@ test("legacy progress and settings load @reader", async ({ page }) => {
   ).toHaveAttribute("aria-pressed", "true");
 });
 
-test("legacy backup restores into an empty app @library", async ({ page }) => {
+test("legacy backup restores into an empty app", async ({ page }) => {
   await page.goto("./");
   await page.locator("#restore-input").setInputFiles({
     name: "legacy-backup.json",

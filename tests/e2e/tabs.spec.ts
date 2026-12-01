@@ -21,7 +21,7 @@ test.beforeEach(async ({ page }) => {
   await fastLift(page);
 });
 
-test("progress in one tab shows in the other @reader", async ({ page }) => {
+test("progress in one tab shows in the other", async ({ page }) => {
   await startReading(page, longWords(10));
   await page.getByRole("button", { name: "← Your texts" }).click();
   await page.locator("#text-list .open").click();
@@ -36,7 +36,7 @@ test("progress in one tab shows in the other @reader", async ({ page }) => {
   });
 });
 
-test("start over in one tab wins @reader", async ({ page }) => {
+test("start over in one tab wins", async ({ page }) => {
   await startReading(page, longWords(10));
   const all = page.locator("#paras .w");
   await holdOn(page, all.nth(0), 500);
