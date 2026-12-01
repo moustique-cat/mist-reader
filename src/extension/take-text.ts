@@ -58,8 +58,8 @@ const BLOCKS = new Set([
   "UL",
 ]);
 
-/** The Article's words, one paragraph per paragraph, list item or heading. */
-function paragraphsOf(root: Node): string[] {
+/** The words under `root`, one paragraph per paragraph, list item or heading. */
+function paragraphsOf(root: Element | DocumentFragment): string[] {
   const out: string[] = [];
   let buf = "";
   const end = (): void => {
@@ -83,24 +83,33 @@ function paragraphsOf(root: Node): string[] {
     for (const child of node.childNodes) walk(child);
     if (block) end();
   };
-  walk(root);
+  for (const child of root.childNodes) walk(child);
   end();
+  return out;
+}
+
+/** The selected words, by the same paragraph rules as the Article. */
+function selectedParagraphs(selection: Selection | null): string[] {
+  if (!selection || selection.isCollapsed) return [];
+  const out: string[] = [];
+  for (let i = 0; i < selection.rangeCount; i++)
+    out.push(...paragraphsOf(selection.getRangeAt(i).cloneContents()));
   return out;
 }
 
 /**
  * The text to read on a Page: the Selection if there is one, else the
  * Article. Both go through `normalize()`, so they split into words as a
- * paste does. The Page itself is never changed: Readability reads a copy.
+ * paste does. The Page itself is never changed: Readability reads a copy,
+ * and a Selection is copied out of it.
  */
 export function takeText(doc: Document, selection: Selection | null): Taken {
-  const selected =
-    selection && !selection.isCollapsed ? normalize(String(selection)) : [];
-  let paras = selected;
+  let paras = normalize(selectedParagraphs(selection).join("\n\n"));
   if (!paras.length) {
     const copy = doc.cloneNode(true) as Document;
     const article = new Readability(copy, {
-      serializer: (node: Node) => node,
+      // The Article as an element, not serialised to HTML and parsed again.
+      serializer: (node: Node) => node as Element,
     }).parse();
     paras = article?.content
       ? normalize(paragraphsOf(article.content).join("\n\n"))

@@ -11,6 +11,9 @@ const PROTECTED =
 
 const READER_PAGE = "reader.html";
 
+/** Only web pages and files can be read; Firefox keeps its own pages to itself. */
+const READABLE = /^(https?|file):/;
+
 function say(message: string): void {
   const el = document.getElementById("message") as HTMLElement;
   el.textContent = message;
@@ -25,17 +28,20 @@ async function press(): Promise<void> {
     await browser.tabs.goBack(tabId);
     return window.close();
   }
-  let taken: Taken | undefined;
+  // Injecting into about: pages, Reader View or view-source never settles.
+  if (!READABLE.test(tab.url ?? "")) return say(PROTECTED);
+  let ran: Array<{ result?: unknown }>;
   try {
-    const [first] = await browser.scripting.executeScript({
+    ran = await browser.scripting.executeScript({
       target: { tabId },
       files: ["extract.js"],
     });
-    taken = first?.result as Taken | undefined;
   } catch {
-    // Firefox refuses to inject into its own pages, PDFs and Mozilla sites.
     return say(PROTECTED);
   }
+  // Firefox runs nothing in its PDF viewer or on Mozilla's own sites.
+  if (!ran.length) return say(PROTECTED);
+  const taken = ran[0].result as Taken | undefined;
   if (!taken || taken.kind === "none") return say(NO_ARTICLE);
   await handOver(tabId, { title: taken.title, paras: taken.paras });
   await browser.tabs.update(tabId, {
